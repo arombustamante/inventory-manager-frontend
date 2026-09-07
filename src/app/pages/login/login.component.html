@@ -1,0 +1,48 @@
+<div class="d-flex justify-content-center align-items-center vh-100" 
+     style="background: linear-gradient(135deg, #0d6efd, #003b99);">
+
+  <div class="card shadow-lg p-4" style="width: 400px; border-radius: 14px;">
+
+    <h3 class="text-center mb-4 fw-bold text-primary">
+      <i class="bi bi-box-seam me-2"></i> Inventory Login
+    </h3>
+
+    <!-- Username -->
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Usuario</label>
+      <input 
+        type="text" 
+        class="form-control" 
+        [(ngModel)]="email"
+        placeholder="Ingresa tu usuario"
+        required
+      >
+    </div>
+
+    <!-- Password -->
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Contraseña</label>
+      <input 
+        type="password" 
+        class="form-control" 
+        [(ngModel)]="password"
+        placeholder="••••••••"
+        required
+      >
+    </div>
+
+    <!-- Button -->
+    <button 
+      class="btn btn-primary w-100 py-2 fw-semibold"
+      (click)="login()"
+    >
+      <i class="bi bi-door-open me-1"></i> Entrar al Inventario
+    </button>
+
+    <!-- Footer -->
+    <div class="text-center mt-3 text-muted" style="font-size: 14px;">
+      <i class="bi bi-shield-lock me-1"></i> Sistema seguro con JWT
+    </div>
+
+  </div>
+</div>
