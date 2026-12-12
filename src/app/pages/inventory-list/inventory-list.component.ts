@@ -1,6 +1,6 @@
 import { CommonModule } from "@angular/common";
 import { Component, OnInit } from "@angular/core";
-import { ActivatedRoute, RouterLink } from "@angular/router";
+import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 import { Product } from "../../shared/models/product.model";
 import { ProductService } from "../../core/services/product.service";
 import { toApiError } from "../../core/utils/api-error";
@@ -24,20 +24,23 @@ export class InventoryListComponent implements OnInit {
   constructor(
     private productService: ProductService,
     private route: ActivatedRoute,
+    private router: Router,
   ) {}
 
   ngOnInit(): void {
-    this.route.queryParams.subscribe((params) => {
-      this.savedSuccessfully = params["saved"] === "true";
+    const params = this.route.snapshot.queryParamMap;
 
-      if (this.savedSuccessfully) {
-        this.addedProductName = params["name"] || null;
+    if (params.get("saved") === "true") {
+      this.savedSuccessfully = true;
+      this.addedProductName = params.get("name");
 
-        setTimeout(() => {
-          this.savedSuccessfully = false;
-        }, 3000);
-      }
-    });
+      setTimeout(() => {
+        this.savedSuccessfully = false;
+      }, 3000);
+
+      // Clean the URL so the message does not appear again when the page is reloaded.
+      this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
+    }
 
     this.loadProducts();
   }
