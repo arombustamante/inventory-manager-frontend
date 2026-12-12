@@ -34,7 +34,7 @@ export class LoginComponent {
     this.authService.login(this.email, this.password).subscribe({
       next: ({ token }) => {
         this.authService.saveToken(token);
-        this.router.navigate(['/products']);
+        this.router.navigate(['/dashboard']);
       },
       error: (error) => {
         this.loading = false;

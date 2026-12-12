@@ -1,0 +1,110 @@
+<div class="page-header">
+  <div>
+    <h1>Dashboard</h1>
+    <p>Current state of your inventory</p>
+  </div>
+  <a routerLink="/products/add" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>New product</a>
+</div>
+
+<app-page-state [loading]="loading" [error]="error" (retry)="load()"></app-page-state>
+
+<div *ngIf="loaded && products.length === 0" class="panel empty-state">
+  <h2>Your inventory is empty</h2>
+  <p>Add your first product to see stock and value here.</p>
+  <a routerLink="/products/add" class="btn btn-primary">New product</a>
+</div>
+
+<ng-container *ngIf="loaded && products.length > 0">
+
+  <section class="stats" aria-label="Totals">
+    <div class="stat">
+      <span class="stat-label">Inventory value</span>
+      <span class="stat-value">{{ value | currency }}</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Units in stock</span>
+      <span class="stat-value">{{ units | number }}</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Products</span>
+      <span class="stat-value">{{ products.length | number }}</span>
+      <span class="stat-note">in {{ categoryCount }} {{ categoryCount === 1 ? 'category' : 'categories' }}</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">To restock</span>
+      <span class="stat-value">{{ lowStock.length | number }}</span>
+      <span class="stat-note">5 units or fewer</span>
+    </div>
+  </section>
+
+  <div class="row g-4">
+
+    <div class="col-xl-7">
+      <section class="panel h-100">
+        <div class="panel-header">
+          <h2>Value by category</h2>
+          <a routerLink="/products/report">Full report</a>
+        </div>
+        <ul class="bar-list">
+          <li *ngFor="let item of topCategories">
+            <a routerLink="/products" [queryParams]="{ category: item.category }"
+              [title]="item.category + ': ' + (item.value | currency) + ', ' + item.units + ' units'">
+              <span class="bar-label">{{ item.category }}</span>
+              <span class="bar-track"><span class="bar-fill" [style.width.%]="barWidth(item)"></span></span>
+              <span class="bar-value">{{ item.value | currency }}</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="col-xl-5">
+      <section class="panel h-100">
+        <div class="panel-header">
+          <h2>To restock</h2>
+          <a *ngIf="lowStock.length > 0" routerLink="/products" [queryParams]="{ status: 'low' }">View all</a>
+        </div>
+        <p *ngIf="lowStock.length === 0" class="panel-body text-secondary mb-0">No product is running low.</p>
+        <ul class="item-list">
+          <li *ngFor="let product of lowStock | slice: 0 : 5">
+            <a [routerLink]="['/products/edit', product.id]">
+              <span class="item-main">{{ product.name }}<small>{{ product.category }}</small></span>
+              <span class="num">{{ product.stock }} left</span>
+              <app-stock-badge [stock]="product.stock"></app-stock-badge>
+            </a>
+          </li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="col-12">
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Latest products</h2>
+          <a routerLink="/products">All products</a>
+        </div>
+        <div class="table-responsive">
+          <table class="table data-table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Category</th>
+                <th class="text-end">Stock</th>
+                <th class="text-end">Price</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let product of latest">
+                <td><a class="row-link" [routerLink]="['/products/edit', product.id]">{{ product.name }}</a></td>
+                <td>{{ product.category }}</td>
+                <td class="text-end">{{ product.stock | number }}</td>
+                <td class="text-end">{{ product.price | currency }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+  </div>
+</ng-container>

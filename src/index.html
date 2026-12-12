@@ -6,61 +6,11 @@
   <title>Inventory Manager</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-
   <link rel="icon" type="image/x-icon" href="favicon.ico">
-
-  <style>
-    body {
-      background: linear-gradient(135deg, #1f1f1f, #3c3c3c);
-      min-height: 100vh;
-      margin: 0;
-      font-family: 'Segoe UI', Roboto, sans-serif;
-      color: #f5f5f5;
-    }
-
-    .app-loader {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      background: rgba(0, 0, 0, 0.25);
-      z-index: 9999;
-    }
-
-    .loader-circle {
-      width: 60px;
-      height: 60px;
-      border: 6px solid #ffffff33;
-      border-top-color: #00d4ff;
-      border-radius: 50%;
-      animation: spin 1s linear infinite;
-    }
-
-    @keyframes spin {
-      to {
-        transform: rotate(360deg);
-      }
-    }
-  </style>
 </head>
 
 <body>
-
-  <!-- Loader shown while Angular starts -->
-  <div class="app-loader" id="appLoader">
-    <div class="loader-circle"></div>
-  </div>
-
   <app-root></app-root>
-
-  <!-- Hide the loader once the page is ready -->
-  <script>
-    window.addEventListener('DOMContentLoaded', () => {
-      const loader = document.getElementById('appLoader');
-      if (loader) loader.style.display = 'none';
-    });
-  </script>
 </body>
 
 </html>

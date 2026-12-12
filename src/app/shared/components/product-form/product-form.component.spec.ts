@@ -1,10 +1,13 @@
 import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { ProductRequest } from '../../models/product.model';
 import { ProductFormComponent } from './product-form.component';
 
 describe('ProductFormComponent', () => {
   let fixture: ComponentFixture<ProductFormComponent>;
   let saved: ProductRequest[];
+
+  beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([])] }));
 
   const submitWith = (product: ProductRequest) => {
     fixture = TestBed.createComponent(ProductFormComponent);

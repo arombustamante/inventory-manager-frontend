@@ -4,10 +4,10 @@
 
 [![CI](https://github.com/arombustamante/inventory-manager-frontend/actions/workflows/ci.yml/badge.svg)](https://github.com/arombustamante/inventory-manager-frontend/actions/workflows/ci.yml)
 
-Angular web app for managing a product inventory: product CRUD, filter by category and a stock report with charts, behind a JWT login.
+Angular web app for managing a product inventory: a dashboard, product CRUD with search and filters, and a stock report with charts, behind a JWT login.
 It is the frontend of [InventoryManagerAPI](https://github.com/arombustamante/InventoryManagerAPI) (Spring Boot).
 
-![Product list](docs/screenshots/products.jpg)
+![Dashboard](docs/screenshots/dashboard.jpg)
 
 ## Tech stack
 
@@ -21,21 +21,27 @@ It is the frontend of [InventoryManagerAPI](https://github.com/arombustamante/In
 ## Features
 
 - Login with JWT. The app returns to the login page when the token expires or the API rejects it
-- Create, edit, list and delete products, with pagination
+- Dashboard with inventory value, units, products to restock and value by category
+- Create, edit and delete products, in a list with search, filters, sorting and pagination. The filters are kept in the URL
 - Form validation that matches the API rules, plus the API's own error messages next to each field
-- Products filtered by category, including categories created outside this app
-- Report with stock and inventory value by category, and low stock products
+- Category overview that links to the products of each one, including categories created outside this app
+- Report with charts and totals of stock and value by category
+- Responsive layout with a side menu
 - Loading, empty and error states on every screen that reads data
 
 ## Screenshots
 
-| Login | Product form |
+| Products | Product form |
 |---|---|
-| ![Login](docs/screenshots/login.jpg) | ![Product form](docs/screenshots/product-form.jpg) |
+| ![Products](docs/screenshots/products.jpg) | ![Product form](docs/screenshots/product-form.jpg) |
 
-| Products by category | Stock report |
+| Categories | Stock report |
 |---|---|
-| ![Products by category](docs/screenshots/categories.jpg) | ![Stock report](docs/screenshots/report.jpg) |
+| ![Categories](docs/screenshots/categories.jpg) | ![Stock report](docs/screenshots/report.jpg) |
+
+| Login |
+|---|
+| ![Login](docs/screenshots/login.jpg) |
 
 ## Getting started
 
@@ -84,10 +90,12 @@ src
 │   │   ├── interceptors   # Adds the JWT and handles 401 responses
 │   │   ├── services       # Calls to the API and session
 │   │   └── utils          # Reads the API error responses
+│   ├── layout             # Side menu and page frame
 │   ├── pages              # One folder per screen
-│   └── shared             # Product form, models and categories
+│   └── shared             # Reusable components, models and inventory calculations
 ├── environments           # API URL
-└── testing                # Test helpers
+├── testing                # Test helpers
+└── styles.css             # Theme: colors and styles on top of Bootstrap
 ```
 
 ## Scripts

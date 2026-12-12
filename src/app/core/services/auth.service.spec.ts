@@ -53,6 +53,11 @@ describe('AuthService', () => {
     expect(service.isLogged()).toBeFalse();
   });
 
+  it('reads the email from the token', () => {
+    service.saveToken(fakeJwt({ sub: 'admin@example.com', exp: inOneHour() }));
+    expect(service.getEmail()).toBe('admin@example.com');
+  });
+
   it('removes the token on logout', () => {
     service.saveToken(fakeJwt({ exp: inOneHour() }));
     service.logout();

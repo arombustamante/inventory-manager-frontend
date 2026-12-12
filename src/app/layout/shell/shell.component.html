@@ -1,0 +1,50 @@
+<header class="mobile-bar d-lg-none">
+  <button type="button" class="btn btn-icon" data-bs-toggle="offcanvas" data-bs-target="#sidebar"
+    aria-controls="sidebar" aria-label="Open menu">
+    <i class="bi bi-list"></i>
+  </button>
+  <span class="fw-semibold">Inventory Manager</span>
+</header>
+
+<div class="shell">
+
+  <!-- Side menu. Below 992px it opens over the page. -->
+  <aside class="sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="sidebar" aria-label="Main menu">
+    <a class="sidebar-brand" routerLink="/dashboard" (click)="closeMenu()">
+      <span class="brand-mark"><i class="bi bi-box-seam-fill" aria-hidden="true"></i></span>
+      Inventory Manager
+    </a>
+
+    <nav class="sidebar-nav">
+      <a *ngFor="let link of links" class="sidebar-link" [class.active]="isActive(link.path)"
+        [attr.aria-current]="isActive(link.path) ? 'page' : null" [routerLink]="link.path"
+        (click)="closeMenu()">
+        <i class="bi {{ link.icon }}" aria-hidden="true"></i>{{ link.label }}
+      </a>
+    </nav>
+
+    <div class="sidebar-user">
+      <span class="avatar" aria-hidden="true">{{ email.charAt(0).toUpperCase() }}</span>
+      <span class="text-truncate flex-grow-1" [title]="email">{{ email }}</span>
+      <button type="button" class="btn btn-icon" (click)="logout()" aria-label="Log out" title="Log out"
+        data-bs-dismiss="offcanvas" data-bs-target="#sidebar">
+        <i class="bi bi-box-arrow-right"></i>
+      </button>
+    </div>
+  </aside>
+
+  <main class="page">
+    <router-outlet></router-outlet>
+  </main>
+
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" aria-live="polite">
+  <div *ngIf="toast.message() as message" class="toast app-toast show">
+    <div class="toast-body d-flex align-items-center gap-2">
+      <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+      <span class="flex-grow-1">{{ message }}</span>
+      <button type="button" class="btn-close btn-close-white" aria-label="Close" (click)="toast.hide()"></button>
+    </div>
+  </div>
+</div>

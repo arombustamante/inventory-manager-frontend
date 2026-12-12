@@ -1,15 +1,17 @@
 import { CommonModule } from '@angular/common';
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { ApiError } from '../../../core/utils/api-error';
 import { mergeCategories } from '../../constants/categories';
 import { ProductRequest } from '../../models/product.model';
+import { StockBadgeComponent } from '../stock-badge/stock-badge.component';
 
 /** Form used to create and edit products. Its rules match ProductRequest in the API. */
 @Component({
   selector: 'app-product-form',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, RouterLink, StockBadgeComponent],
   templateUrl: './product-form.component.html',
 })
 export class ProductFormComponent implements OnInit {
