@@ -10,7 +10,7 @@
 
   <!-- Side menu. Below 992px it opens over the page. -->
   <aside class="sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="sidebar" aria-label="Main menu">
-    <a class="sidebar-brand" routerLink="/dashboard" data-bs-dismiss="offcanvas" data-bs-target="#sidebar">
+    <a class="sidebar-brand" routerLink="/dashboard" (click)="closeMenu()">
       <span class="brand-mark"><i class="bi bi-box-seam-fill" aria-hidden="true"></i></span>
       Inventory Manager
     </a>
@@ -18,7 +18,7 @@
     <nav class="sidebar-nav">
       <a *ngFor="let link of links" class="sidebar-link" [class.active]="isActive(link.path)"
         [attr.aria-current]="isActive(link.path) ? 'page' : null" [routerLink]="link.path"
-        data-bs-dismiss="offcanvas" data-bs-target="#sidebar">
+        (click)="closeMenu()">
         <i class="bi {{ link.icon }}" aria-hidden="true"></i>{{ link.label }}
       </a>
     </nav>

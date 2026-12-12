@@ -4,6 +4,9 @@ import { NgFor, NgIf } from '@angular/common';
 import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
 
+/** Bootstrap's script is loaded globally from angular.json. */
+declare const bootstrap: { Offcanvas: { getInstance(element: string): { hide(): void } | null } };
+
 /** Layout of every screen that needs a login: side menu, page and confirmation message. */
 @Component({
   selector: 'app-shell',
@@ -30,6 +33,14 @@ export class ShellComponent {
   isActive(path: string): boolean {
     const url = this.router.url.split('?')[0];
     return url === path || (path === '/products' && /^\/products\/(add|edit)/.test(url));
+  }
+
+  /**
+   * Closes the mobile menu. The links do not use data-bs-dismiss because it cancels the click,
+   * and then Cmd/Ctrl + click does not open a new tab.
+   */
+  closeMenu(): void {
+    bootstrap.Offcanvas.getInstance('#sidebar')?.hide();
   }
 
   logout(): void {
