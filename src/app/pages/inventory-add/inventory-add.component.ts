@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { ProductService } from '../../core/services/product.service';
+import { ToastService } from '../../core/services/toast.service';
 import { ApiError, toApiError } from '../../core/utils/api-error';
 import { ProductFormComponent } from '../../shared/components/product-form/product-form.component';
 import { ProductRequest } from '../../shared/models/product.model';
@@ -8,7 +9,7 @@ import { ProductRequest } from '../../shared/models/product.model';
 @Component({
   selector: 'app-inventory-add',
   standalone: true,
-  imports: [ProductFormComponent],
+  imports: [RouterLink, ProductFormComponent],
   templateUrl: './inventory-add.component.html',
 })
 export class InventoryAddComponent {
@@ -17,6 +18,7 @@ export class InventoryAddComponent {
 
   constructor(
     private productService: ProductService,
+    private toast: ToastService,
     private router: Router,
   ) {}
 
@@ -26,9 +28,8 @@ export class InventoryAddComponent {
 
     this.productService.createProduct(product).subscribe({
       next: (created) => {
-        this.router.navigate(['/products'], {
-          queryParams: { saved: 'true', name: created.name },
-        });
+        this.toast.show(`${created.name} was added.`);
+        this.router.navigate(['/products']);
       },
       error: (error) => {
         this.saving = false;

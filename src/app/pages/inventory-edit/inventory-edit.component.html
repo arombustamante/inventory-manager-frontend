@@ -1,40 +1,15 @@
-<div class="card shadow-lg border-0 rounded-4">
-
-  <!-- Header -->
-  <div class="p-4 border-bottom bg-dark text-white rounded-top-4">
-    <h4 class="fw-bold mb-1">
-      <i class="bi bi-pencil-square me-2"></i> Edit Product
-    </h4>
-    <small class="opacity-75">Update product information</small>
-  </div>
-
-  <!-- Body -->
-  <div class="card-body px-4 py-4">
-
-    <div *ngIf="loadError" class="alert alert-danger mb-0" role="alert">
-      {{ loadError }} <a routerLink="/products" class="alert-link">Back to products</a>
-    </div>
-
-    <p *ngIf="!product && !loadError" class="text-muted mb-0">Loading product...</p>
-
-    <app-product-form *ngIf="product" [product]="product" submitLabel="Update Product" [saving]="saving"
-      [error]="error" (save)="updateProduct($event)"></app-product-form>
-
+<div class="page-header">
+  <div>
+    <a routerLink="/products" class="back-link"><i class="bi bi-arrow-left me-1"></i>Products</a>
+    <h1>{{ product?.name ?? 'Edit product' }}</h1>
   </div>
 </div>
 
-<!-- Update Toast -->
-<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 2000;" *ngIf="updatedSuccessfully">
-
-  <div class="toast align-items-center text-bg-warning border-0 show">
-    <div class="d-flex">
-      <div class="toast-body">
-        <i class="bi bi-pencil-square me-2"></i>
-        Product <strong>{{ product?.name }}</strong> updated successfully.
-      </div>
-      <button type="button" class="btn-close btn-close-white me-2 m-auto"
-        (click)="updatedSuccessfully = false"></button>
-    </div>
-  </div>
-
+<div *ngIf="loadError" class="alert alert-danger" role="alert">
+  {{ loadError }} <a routerLink="/products" class="alert-link">Back to products</a>
 </div>
+
+<p *ngIf="!product && !loadError" class="text-secondary">Loading product...</p>
+
+<app-product-form *ngIf="product" [product]="product" submitLabel="Save changes" [saving]="saving" [error]="error"
+  (save)="updateProduct($event)"></app-product-form>

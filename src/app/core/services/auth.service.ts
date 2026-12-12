@@ -30,18 +30,22 @@ export class AuthService {
 
   /** True only when there is a readable token that has not expired. The API checks the signature. */
   isLogged(): boolean {
-    const token = this.getToken();
-    return !!token && this.getExpiration(token) > Date.now();
+    const { exp } = this.readToken();
+    return typeof exp === 'number' && exp * 1000 > Date.now();
   }
 
-  /** Expiration time in milliseconds, or 0 if the token cannot be read. */
-  private getExpiration(token: string): number {
+  /** Email of the user, taken from the token. */
+  getEmail(): string {
+    return this.readToken().sub ?? '';
+  }
+
+  /** Content of the token, or an empty object if there is none or it cannot be read. */
+  private readToken(): { sub?: string; exp?: number } {
     try {
-      const payload = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-      const { exp } = JSON.parse(atob(payload));
-      return typeof exp === 'number' ? exp * 1000 : 0;
+      const payload = (this.getToken() ?? '').split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      return JSON.parse(atob(payload)) ?? {};
     } catch {
-      return 0;
+      return {};
     }
   }
 }

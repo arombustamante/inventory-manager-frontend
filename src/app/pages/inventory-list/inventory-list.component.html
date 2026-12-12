@@ -1,173 +1,110 @@
-<div class="card shadow border-0 rounded-3">
+<div class="page-header">
+  <div>
+    <h1>Products</h1>
+    <p *ngIf="loaded">{{ products.length | number }} in your inventory</p>
+  </div>
+  <a routerLink="/products/add" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>New product</a>
+</div>
 
-  <!-- Header -->
-  <div class="card-header bg-white border-0 py-3">
-    <h4 class="fw-bold mb-0">
-      <i class="bi bi-box-seam me-2 text-primary"></i> Inventory Overview
-    </h4>
+<app-page-state [loading]="loading" [error]="error" (retry)="loadProducts()"></app-page-state>
+
+<div *ngIf="deleteError" class="alert alert-danger" role="alert">{{ deleteError }}</div>
+
+<div *ngIf="loaded && products.length === 0" class="panel empty-state">
+  <h2>No products yet</h2>
+  <p>Products you add will appear here.</p>
+  <a routerLink="/products/add" class="btn btn-primary">New product</a>
+</div>
+
+<section *ngIf="products.length > 0" class="panel">
+
+  <!-- Filters -->
+  <div class="toolbar">
+    <div class="search">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <input type="search" class="form-control" placeholder="Search by name" aria-label="Search by name"
+        [(ngModel)]="search" (ngModelChange)="applyFilters()">
+    </div>
+    <select class="form-select" aria-label="Category" [(ngModel)]="category" (ngModelChange)="applyFilters()">
+      <option value="">All categories</option>
+      <option *ngFor="let item of categories" [value]="item">{{ item }}</option>
+    </select>
+    <select class="form-select" aria-label="Stock status" [(ngModel)]="status" (ngModelChange)="applyFilters()">
+      <option value="">Any stock</option>
+      <option value="low">Low (5 or fewer)</option>
+      <option value="medium">Medium (6 to 20)</option>
+      <option value="healthy">Healthy (over 20)</option>
+    </select>
+    <button *ngIf="hasFilters" type="button" class="btn btn-link" (click)="clearFilters()">Clear filters</button>
   </div>
 
-  <!-- Body -->
-  <div class="card-body px-4">
+  <div *ngIf="matches.length === 0" class="empty-state">
+    <h2>No products match these filters</h2>
+    <button type="button" class="btn btn-outline-secondary" (click)="clearFilters()">Clear filters</button>
+  </div>
 
-    <div *ngIf="error" class="alert alert-danger" role="alert">
-      <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error }}
-    </div>
-
-    <p *ngIf="loading" class="text-muted mb-0">Loading products...</p>
-
-    <p *ngIf="loaded && products.length === 0" class="text-muted mb-0">
-      No products yet. <a routerLink="/products/add">Add the first one</a>.
-    </p>
-
-    <div *ngIf="products.length > 0" class="table-responsive" style="min-width: 100%;">
-
-      <table class="table table-hover align-middle" style="width: 100%;">
-
-        <thead class="table-primary bg-opacity-10">
+  <ng-container *ngIf="matches.length > 0">
+    <div class="table-responsive">
+      <table class="table data-table">
+        <thead>
           <tr>
-            <th class="fw-semibold">Product</th>
-            <th class="fw-semibold">Category</th>
-            <th class="fw-semibold">Stock</th>
-            <th class="fw-semibold">Price</th>
-            <th class="text-center fw-semibold">Actions</th>
+            <th *ngFor="let column of columns" [class.text-end]="column.numeric"
+              [class.col-category]="column.key === 'category'" [attr.aria-sort]="ariaSort(column.key)">
+              <button type="button" class="sort" (click)="sortBy(column.key)">
+                {{ column.label }}
+                <i class="bi" aria-hidden="true" [ngClass]="column.key !== sortKey ? 'bi-chevron-expand' :
+                  ascending ? 'bi-chevron-up' : 'bi-chevron-down'"></i>
+              </button>
+            </th>
+            <th>Status</th>
+            <th><span class="visually-hidden">Actions</span></th>
           </tr>
         </thead>
-
         <tbody>
-          <tr *ngFor="let product of paginatedProducts">
-
-            <!-- Name -->
-            <td class="fw-semibold">
-              <i class="bi bi-box me-1 text-primary"></i>
-              {{ product.name }}
+          <tr *ngFor="let product of pageProducts">
+            <td><a class="row-link" [routerLink]="['/products/edit', product.id]">{{ product.name }}</a></td>
+            <td class="col-category">{{ product.category }}</td>
+            <td class="text-end">{{ product.stock | number }}</td>
+            <td class="text-end">{{ product.price | currency }}</td>
+            <td><app-stock-badge [stock]="product.stock"></app-stock-badge></td>
+            <td class="text-end text-nowrap">
+              <a class="btn btn-icon" [routerLink]="['/products/edit', product.id]" title="Edit"
+                [attr.aria-label]="'Edit ' + product.name"><i class="bi bi-pencil"></i></a>
+              <button type="button" class="btn btn-icon btn-icon-danger" title="Delete"
+                [attr.aria-label]="'Delete ' + product.name" data-bs-toggle="modal" data-bs-target="#deleteModal"
+                (click)="productToDelete = product"><i class="bi bi-trash3"></i></button>
             </td>
-
-            <!-- Category -->
-            <td>
-              <span class="badge bg-info px-3 py-2 rounded-pill">
-                <i class="bi bi-tag-fill me-1"></i>
-                {{ product.category }}
-              </span>
-            </td>
-
-            <!-- Stock -->
-            <td>
-              <span 
-                class="badge px-3 py-2 rounded-pill"
-                [ngClass]="{
-                  'bg-success': product.stock > 20,
-                  'bg-warning text-dark': product.stock <= 20 && product.stock > 5,
-                  'bg-danger': product.stock <= 5
-                }"
-              >
-                <i class="bi bi-boxes me-1"></i>
-                {{ product.stock }}
-              </span>
-            </td>
-
-            <!-- Price -->
-            <td class="fw-semibold">
-              <i class="bi bi-currency-dollar text-success me-1"></i>
-              {{ product.price | number:'1.2-2' }}
-            </td>
-
-            <!-- Actions -->
-            <td class="text-center">
-
-              <button class="btn btn-outline-primary btn-sm me-2" aria-label="Edit product"
-                      [routerLink]="['/products/edit', product.id]">
-                <i class="bi bi-pencil-square"></i>
-              </button>
-
-              <button class="btn btn-outline-danger btn-sm" aria-label="Delete product"
-                      data-bs-toggle="modal"
-                      data-bs-target="#deleteModal"
-                      (click)="openDeleteModal(product)">
-                <i class="bi bi-trash-fill"></i>
-              </button>
-
-            </td>
-
           </tr>
         </tbody>
-
       </table>
     </div>
 
-    <!-- Pagination -->
-    <nav *ngIf="totalPages > 1" class="mt-4" aria-label="Product pages">
-      <ul class="pagination justify-content-center">
+    <div class="panel-footer">
+      <span>{{ firstIndex + 1 }}–{{ firstIndex + pageProducts.length }} of {{ matches.length | number }}</span>
+      <div *ngIf="totalPages > 1" class="btn-group" role="group" aria-label="Pages">
+        <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="currentPage === 1"
+          (click)="changePage(currentPage - 1)">Previous</button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="currentPage === totalPages"
+          (click)="changePage(currentPage + 1)">Next</button>
+      </div>
+    </div>
+  </ng-container>
+</section>
 
-        <li class="page-item" [class.disabled]="currentPage === 1">
-          <button class="page-link" (click)="changePage(currentPage - 1)">
-            <i class="bi bi-chevron-left"></i>
-          </button>
-        </li>
-
-        <li class="page-item"
-            *ngFor="let page of [].constructor(totalPages); let i = index"
-            [class.active]="currentPage === i + 1">
-          <button class="page-link" (click)="changePage(i + 1)">
-            {{ i + 1 }}
-          </button>
-        </li>
-
-        <li class="page-item" [class.disabled]="currentPage === totalPages">
-          <button class="page-link" (click)="changePage(currentPage + 1)">
-            <i class="bi bi-chevron-right"></i>
-          </button>
-        </li>
-
-      </ul>
-    </nav>
-
-  </div>
-</div>
-
-<!-- Delete Modal -->
-<div class="modal fade" id="deleteModal" tabindex="-1">
+<!-- Delete dialog -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteTitle" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">
-
-      <div class="modal-header bg-danger text-white">
-        <h5 class="modal-title">
-          <i class="bi bi-exclamation-triangle-fill"></i> Confirm Delete
-        </h5>
-        <button class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      <div class="modal-body p-4">
+        <h2 class="h5" id="deleteTitle">Delete {{ productToDelete?.name }}?</h2>
+        <p class="text-secondary mb-4">It will be removed from your inventory. This cannot be undone.</p>
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-danger" data-bs-dismiss="modal" (click)="confirmDelete()">
+            Delete product
+          </button>
+        </div>
       </div>
-
-      <div class="modal-body">
-        Are you sure you want to delete 
-        <strong>{{ productToDelete?.name }}</strong>?
-      </div>
-
-      <div class="modal-footer">
-        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-        <button class="btn btn-danger" data-bs-dismiss="modal" (click)="confirmDelete()">
-          Yes, delete
-        </button>
-      </div>
-
     </div>
   </div>
-</div>
-
-<!-- Success Toast -->
-<div 
-  class="toast-container position-fixed top-0 end-0 p-3"
-  style="z-index: 2000;"
-  *ngIf="savedSuccessfully">
-
-  <div class="toast align-items-center text-bg-success border-0 show">
-    <div class="d-flex">
-      <div class="toast-body">
-        <i class="bi bi-check-circle-fill me-2"></i>
-        Product <strong>{{ addedProductName }}</strong> added successfully.
-      </div>
-      <button type="button" class="btn-close btn-close-white me-2 m-auto"
-              (click)="savedSuccessfully = false"></button>
-    </div>
-  </div>
-
 </div>

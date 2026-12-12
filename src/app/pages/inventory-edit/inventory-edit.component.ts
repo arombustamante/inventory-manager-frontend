@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ProductService } from '../../core/services/product.service';
+import { ToastService } from '../../core/services/toast.service';
 import { ApiError, toApiError } from '../../core/utils/api-error';
 import { ProductFormComponent } from '../../shared/components/product-form/product-form.component';
 import { Product, ProductRequest } from '../../shared/models/product.model';
@@ -12,18 +13,16 @@ import { Product, ProductRequest } from '../../shared/models/product.model';
   imports: [CommonModule, RouterLink, ProductFormComponent],
   templateUrl: './inventory-edit.component.html',
 })
-export class InventoryEditComponent implements OnInit, OnDestroy {
+export class InventoryEditComponent implements OnInit {
   product: Product | null = null;
   loadError: string | null = null;
   saving = false;
   error: ApiError | null = null;
-  updatedSuccessfully = false;
-
-  private redirectTimer?: ReturnType<typeof setTimeout>;
 
   constructor(
     private route: ActivatedRoute,
     private productService: ProductService,
+    private toast: ToastService,
     private router: Router,
   ) {}
 
@@ -36,10 +35,6 @@ export class InventoryEditComponent implements OnInit, OnDestroy {
     });
   }
 
-  ngOnDestroy(): void {
-    clearTimeout(this.redirectTimer);
-  }
-
   updateProduct(request: ProductRequest): void {
     if (!this.product) return;
 
@@ -48,10 +43,8 @@ export class InventoryEditComponent implements OnInit, OnDestroy {
 
     this.productService.updateProduct(this.product.id, request).subscribe({
       next: (updated) => {
-        this.product = updated;
-        this.updatedSuccessfully = true;
-        // Leave the message on screen for a moment before going back to the list.
-        this.redirectTimer = setTimeout(() => this.router.navigate(['/products']), 1500);
+        this.toast.show(`${updated.name} was updated.`);
+        this.router.navigate(['/products']);
       },
       error: (error) => {
         this.saving = false;
