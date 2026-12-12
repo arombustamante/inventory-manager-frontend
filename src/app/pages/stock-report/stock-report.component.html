@@ -10,63 +10,70 @@
   <!-- Body -->
   <div class="card-body px-4">
 
-    <!-- Chart -->
-    <div class="mb-4">
-      <canvas id="stockChart"></canvas>
+    <div *ngIf="error" class="alert alert-danger" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error }}
     </div>
 
-    <!-- Stock by Category -->
-    <h5 class="fw-bold mt-4">Stock by Category</h5>
-    <table class="table table-hover align-middle">
-      <thead class="table-primary bg-opacity-10">
-        <tr>
-          <th>Category</th>
-          <th>Total Stock</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let item of stockByCategory">
-          <td>{{ item.category }}</td>
-          <td>{{ item.totalStock }}</td>
-        </tr>
-      </tbody>
-    </table>
+    <p *ngIf="loading" class="text-muted mb-0">Loading report...</p>
 
-    <!-- Value by Category -->
-    <h5 class="fw-bold mt-4">Inventory Value by Category</h5>
-    <table class="table table-hover align-middle">
-      <thead class="table-success bg-opacity-10">
-        <tr>
-          <th>Category</th>
-          <th>Total Value ($)</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let item of valueByCategory">
-          <td>{{ item.category }}</td>
-          <td>{{ item.totalValue | number:'1.2-2' }}</td>
-        </tr>
-      </tbody>
-    </table>
+    <p *ngIf="loaded && summary.length === 0" class="text-muted mb-0">
+      There are no products to report yet.
+    </p>
 
-    <!-- Low Stock -->
-    <h5 class="fw-bold mt-4 text-danger">Low Stock Products (≤ 5)</h5>
-    <table class="table table-hover align-middle">
-      <thead class="table-danger bg-opacity-10">
-        <tr>
-          <th>Product</th>
-          <th>Category</th>
-          <th>Stock</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let p of lowStockProducts">
-          <td>{{ p.name }}</td>
-          <td>{{ p.category }}</td>
-          <td>{{ p.stock }}</td>
-        </tr>
-      </tbody>
-    </table>
+    <ng-container *ngIf="summary.length > 0">
+
+      <!-- Charts -->
+      <div class="row g-4 mb-4">
+        <div class="col-lg-6">
+          <h5 class="fw-bold">Stock by Category</h5>
+          <canvas #stockChart role="img" aria-label="Bar chart of total stock by category"></canvas>
+        </div>
+        <div class="col-lg-6">
+          <h5 class="fw-bold">Inventory Value by Category ($)</h5>
+          <canvas #valueChart role="img" aria-label="Bar chart of inventory value by category"></canvas>
+        </div>
+      </div>
+
+      <!-- Totals -->
+      <h5 class="fw-bold mt-4">Totals by Category</h5>
+      <table class="table table-hover align-middle">
+        <thead class="table-primary bg-opacity-10">
+          <tr>
+            <th>Category</th>
+            <th class="text-end">Total Stock</th>
+            <th class="text-end">Total Value ($)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let item of summary">
+            <td>{{ item.category }}</td>
+            <td class="text-end">{{ item.totalStock }}</td>
+            <td class="text-end">{{ item.totalValue | number:'1.2-2' }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Low Stock -->
+      <h5 class="fw-bold mt-4 text-danger">Low Stock Products (≤ 5)</h5>
+      <p *ngIf="lowStockProducts.length === 0" class="text-muted">No products are running low.</p>
+      <table *ngIf="lowStockProducts.length > 0" class="table table-hover align-middle">
+        <thead class="table-danger bg-opacity-10">
+          <tr>
+            <th>Product</th>
+            <th>Category</th>
+            <th class="text-end">Stock</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of lowStockProducts">
+            <td>{{ p.name }}</td>
+            <td>{{ p.category }}</td>
+            <td class="text-end">{{ p.stock }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+    </ng-container>
 
   </div>
 </div>

@@ -1,68 +1,39 @@
-import { CommonModule } from "@angular/common";
-import { Component } from "@angular/core";
-import { FormsModule } from "@angular/forms";
-import { ProductService } from "../../core/services/product.service";
-import { Router } from "@angular/router";
-import { Product } from "../../shared/models/products.component";
+import { Component } from '@angular/core';
+import { Router } from '@angular/router';
+import { ProductService } from '../../core/services/product.service';
+import { ApiError, toApiError } from '../../core/utils/api-error';
+import { ProductFormComponent } from '../../shared/components/product-form/product-form.component';
+import { ProductRequest } from '../../shared/models/product.model';
 
 @Component({
-  selector: "app-inventory-add",
+  selector: 'app-inventory-add',
   standalone: true,
-  imports: [FormsModule, CommonModule],
-  templateUrl: "./inventory-add.component.html",
+  imports: [ProductFormComponent],
+  templateUrl: './inventory-add.component.html',
 })
 export class InventoryAddComponent {
-  product: Product = {
-    name: "",
-    category: "",
-    stock: 0,
-    price: 0.0,
-  };
-
-  categories: string[] = [
-    "Groceries",
-    "Drinks",
-    "Dairy",
-    "Bakery",
-    "Snacks",
-    "Cleaning",
-    "Personal Hygiene",
-    "Home Care",
-    "Canned Goods",
-    "Cold Cuts",
-    "Grains and Cereals",
-    "Oils and Sauces",
-    "Fresh Products",
-    "Pets",
-    "Baby Products",
-    "Pharmacy",
-    "Liquor",
-    "Frozen Foods",
-    "Stationery",
-    "Technology",
-  ];
+  saving = false;
+  error: ApiError | null = null;
 
   constructor(
     private productService: ProductService,
     private router: Router,
   ) {}
 
-  saveProduct(form: any): void {
-    if (form.invalid) {
-      form.control.markAllAsTouched();
-      return;
-    }
+  saveProduct(product: ProductRequest): void {
+    this.saving = true;
+    this.error = null;
 
-    this.productService.createProduct(this.product).subscribe({
-      next: () => {
-        this.router.navigate(["/inventory"], {
-          queryParams: {
-            saved: "true",
-            name: this.product.name,
-          },
+    this.productService.createProduct(product).subscribe({
+      next: (created) => {
+        this.router.navigate(['/products'], {
+          queryParams: { saved: 'true', name: created.name },
         });
       },
-      error: (error) => console.error(error),
+      error: (error) => {
+        this.saving = false;
+        this.error = toApiError(error);
+      },
     });
   }
 }

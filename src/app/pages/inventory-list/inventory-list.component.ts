@@ -1,8 +1,9 @@
 import { CommonModule } from "@angular/common";
 import { Component, OnInit } from "@angular/core";
-import { ActivatedRoute, RouterLink } from "@angular/router";
-import { Product } from "../../shared/models/products.component";
+import { ActivatedRoute, Router, RouterLink } from "@angular/router";
+import { Product } from "../../shared/models/product.model";
 import { ProductService } from "../../core/services/product.service";
+import { toApiError } from "../../core/utils/api-error";
 
 @Component({
   selector: "app-inventory-list",
@@ -13,6 +14,9 @@ import { ProductService } from "../../core/services/product.service";
 export class InventoryListComponent implements OnInit {
   
   products: Product[] = [];
+  loading = true;
+  loaded = false;
+  error: string | null = null;
   savedSuccessfully = false;
 
   addedProductName: string | null = null;
@@ -20,28 +24,40 @@ export class InventoryListComponent implements OnInit {
   constructor(
     private productService: ProductService,
     private route: ActivatedRoute,
+    private router: Router,
   ) {}
 
   ngOnInit(): void {
-    this.route.queryParams.subscribe((params) => {
-      this.savedSuccessfully = params["saved"] === "true";
+    const params = this.route.snapshot.queryParamMap;
 
-      if (this.savedSuccessfully) {
-        this.addedProductName = params["name"] || null;
+    if (params.get("saved") === "true") {
+      this.savedSuccessfully = true;
+      this.addedProductName = params.get("name");
 
-        setTimeout(() => {
-          this.savedSuccessfully = false;
-        }, 3000);
-      }
-    });
+      setTimeout(() => {
+        this.savedSuccessfully = false;
+      }, 3000);
+
+      // Clean the URL so the message does not appear again when the page is reloaded.
+      this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
+    }
 
     this.loadProducts();
   }
 
   loadProducts(): void {
     this.productService.getProducts().subscribe({
-      next: (data) => (this.products = data),
-      error: (error) => console.error(error),
+      next: (products) => {
+        this.products = products;
+        this.loading = false;
+        this.loaded = true;
+        // The current page can disappear after deleting its last product.
+        this.currentPage = Math.min(this.currentPage, Math.max(this.totalPages, 1));
+      },
+      error: (error) => {
+        this.loading = false;
+        this.error = toApiError(error).message;
+      },
     });
   }
 
@@ -65,19 +81,20 @@ export class InventoryListComponent implements OnInit {
 
   productToDelete: Product | null = null;
 
-  openDeleteModal(emp: Product) {
-    this.productToDelete = emp;
+  openDeleteModal(product: Product) {
+    this.productToDelete = product;
   }
 
   confirmDelete() {
     if (!this.productToDelete) return;
 
-    this.productService.deleteProduct(this.productToDelete.id!).subscribe({
+    this.error = null;
+    this.productService.deleteProduct(this.productToDelete.id).subscribe({
       next: () => {
         this.loadProducts();
         this.productToDelete = null;
       },
-      error: (err) => console.error(err),
+      error: (error) => (this.error = toApiError(error).message),
     });
   }
 }

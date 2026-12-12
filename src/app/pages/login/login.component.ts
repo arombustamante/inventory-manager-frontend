@@ -1,32 +1,44 @@
-import { Component } from "@angular/core";
-import { FormsModule } from "@angular/forms";
-import { AuthService } from "../../core/services/auth.service";
-import { Router } from "@angular/router";
+import { CommonModule } from '@angular/common';
+import { Component } from '@angular/core';
+import { FormsModule, NgForm } from '@angular/forms';
+import { Router } from '@angular/router';
+import { AuthService } from '../../core/services/auth.service';
+import { toApiError } from '../../core/utils/api-error';
 
 @Component({
-  selector: "app-login",
+  selector: 'app-login',
   standalone: true,
-  imports: [FormsModule],
-  templateUrl: "./login.component.html",
+  imports: [CommonModule, FormsModule],
+  templateUrl: './login.component.html',
 })
 export class LoginComponent {
-  email = "";
-  password = "";
+  email = '';
+  password = '';
+  loading = false;
+  error: string | null = null;
 
   constructor(
     private authService: AuthService,
     private router: Router,
   ) {}
 
-  login() {
+  login(form: NgForm): void {
+    if (form.invalid) {
+      form.control.markAllAsTouched();
+      return;
+    }
+
+    this.loading = true;
+    this.error = null;
+
     this.authService.login(this.email, this.password).subscribe({
-      next: (res) => {
-        // console.log(res); // VER QUÉ CAMPO TIENE EL TOKEN
-        this.authService.saveToken(res.token);
-        this.router.navigate(["/products"]);
+      next: ({ token }) => {
+        this.authService.saveToken(token);
+        this.router.navigate(['/products']);
       },
-      error: () => {
-        alert("Credenciales Incorrectas!!!");
+      error: (error) => {
+        this.loading = false;
+        this.error = toApiError(error).message;
       },
     });
   }

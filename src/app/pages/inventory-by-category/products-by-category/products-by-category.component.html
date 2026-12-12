@@ -10,17 +10,23 @@
   <!-- Body -->
   <div class="card-body px-4">
 
+    <div *ngIf="error" class="alert alert-danger" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error }}
+    </div>
+
+    <p *ngIf="loading" class="text-muted mb-0">Loading products...</p>
+
     <!-- Category Selector -->
-    <div class="mb-4">
-      <label class="form-label fw-semibold">
+    <div class="mb-4" *ngIf="loaded">
+      <label class="form-label fw-semibold" for="category">
         <i class="bi bi-tag-fill me-1"></i> Select Category
       </label>
 
-      <select class="form-select form-select-lg rounded-3"
+      <select id="category" class="form-select form-select-lg rounded-3"
               [(ngModel)]="selectedCategory"
               (change)="filterByCategory()">
 
-        <option value="" disabled selected>Select a category</option>
+        <option value="" disabled>Select a category</option>
 
         <option *ngFor="let cat of categories" [value]="cat">
           {{ cat }}

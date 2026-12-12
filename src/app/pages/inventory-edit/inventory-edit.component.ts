@@ -1,51 +1,25 @@
-import { Component, OnInit } from "@angular/core";
-import { ActivatedRoute, Router } from "@angular/router";
-import { ProductService } from "../../core/services/product.service";
-import { CommonModule } from "@angular/common";
-import { FormsModule } from "@angular/forms";
-import { Product } from "../../shared/models/products.component";
-
-declare var bootstrap: any;
+import { CommonModule } from '@angular/common';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ProductService } from '../../core/services/product.service';
+import { ApiError, toApiError } from '../../core/utils/api-error';
+import { ProductFormComponent } from '../../shared/components/product-form/product-form.component';
+import { Product, ProductRequest } from '../../shared/models/product.model';
 
 @Component({
-  selector: "app-inventory-edit",
+  selector: 'app-inventory-edit',
   standalone: true,
-  imports: [CommonModule, FormsModule],
-  templateUrl: "./inventory-edit.component.html",
+  imports: [CommonModule, RouterLink, ProductFormComponent],
+  templateUrl: './inventory-edit.component.html',
 })
-export class InventoryEditComponent implements OnInit {
+export class InventoryEditComponent implements OnInit, OnDestroy {
+  product: Product | null = null;
+  loadError: string | null = null;
+  saving = false;
+  error: ApiError | null = null;
   updatedSuccessfully = false;
 
-  product: Product = {
-    id: undefined,
-    name: "",
-    category: "",
-    stock: 0,
-    price: 0,
-  };
-
-  categories: string[] = [
-    "Groceries",
-    "Drinks",
-    "Dairy",
-    "Bakery",
-    "Snacks",
-    "Cleaning",
-    "Personal Hygiene",
-    "Home Care",
-    "Canned Goods",
-    "Cold Cuts",
-    "Grains and Cereals",
-    "Oils and Sauces",
-    "Fresh Products",
-    "Pets",
-    "Baby Products",
-    "Pharmacy",
-    "Liquor",
-    "Frozen Foods",
-    "Stationery",
-    "Technology",
-  ];
+  private redirectTimer?: ReturnType<typeof setTimeout>;
 
   constructor(
     private route: ActivatedRoute,
@@ -54,29 +28,35 @@ export class InventoryEditComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    const id = Number(this.route.snapshot.paramMap.get("id"));
+    const id = Number(this.route.snapshot.paramMap.get('id'));
 
     this.productService.getProductById(id).subscribe({
-      next: (data) => (this.product = data),
-      error: (err) => console.error(err),
+      next: (product) => (this.product = product),
+      error: (error) => (this.loadError = toApiError(error).message),
     });
   }
 
-  updateProduct(): void {
-    if (!this.product.id) return;
+  ngOnDestroy(): void {
+    clearTimeout(this.redirectTimer);
+  }
 
-    this.productService.updateProduct(this.product.id, this.product).subscribe({
-      next: () => {
-        // Activar toast
+  updateProduct(request: ProductRequest): void {
+    if (!this.product) return;
+
+    this.saving = true;
+    this.error = null;
+
+    this.productService.updateProduct(this.product.id, request).subscribe({
+      next: (updated) => {
+        this.product = updated;
         this.updatedSuccessfully = true;
-
-        // Ocultar después de 2 segundos
-        setTimeout(() => {
-          this.updatedSuccessfully = false;
-          this.router.navigate(["/products"]);
-        }, 2000);
+        // Leave the message on screen for a moment before going back to the list.
+        this.redirectTimer = setTimeout(() => this.router.navigate(['/products']), 1500);
       },
-      error: (err) => console.error(err),
+      error: (error) => {
+        this.saving = false;
+        this.error = toApiError(error);
+      },
     });
   }
 }
