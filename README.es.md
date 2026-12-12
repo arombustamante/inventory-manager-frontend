@@ -4,10 +4,10 @@
 
 [![CI](https://github.com/arombustamante/inventory-manager-frontend/actions/workflows/ci.yml/badge.svg)](https://github.com/arombustamante/inventory-manager-frontend/actions/workflows/ci.yml)
 
-Aplicación web en Angular para gestionar un inventario de productos: CRUD, filtro por categoría y reporte de stock con gráficos, con login JWT.
+Aplicación web en Angular para gestionar un inventario de productos: panel de inicio, CRUD con búsqueda y filtros, y reporte de stock con gráficos, con login JWT.
 Es el frontend de [InventoryManagerAPI](https://github.com/arombustamante/InventoryManagerAPI) (Spring Boot).
 
-![Lista de productos](docs/screenshots/products.jpg)
+![Panel de inicio](docs/screenshots/dashboard.jpg)
 
 ## Tecnologías
 
@@ -21,21 +21,27 @@ Es el frontend de [InventoryManagerAPI](https://github.com/arombustamante/Invent
 ## Funcionalidades
 
 - Login con JWT. La app vuelve al login cuando el token expira o el API lo rechaza
-- Crear, editar, listar y eliminar productos, con paginación
+- Panel de inicio con valor del inventario, unidades, productos por reponer y valor por categoría
+- Crear, editar y eliminar productos, en una lista con búsqueda, filtros, orden y paginación. Los filtros se guardan en la URL
 - Validación de formularios con las mismas reglas del API, y los mensajes del propio API junto a cada campo
-- Productos filtrados por categoría, incluidas las categorías creadas fuera de esta app
-- Reporte con stock y valor del inventario por categoría, y productos con poco stock
+- Vista de categorías con enlace a los productos de cada una, incluidas las creadas fuera de esta app
+- Reporte con gráficos y totales de stock y valor por categoría
+- Diseño adaptable a móvil con menú lateral
 - Estados de carga, vacío y error en todas las pantallas que leen datos
 
 ## Capturas
 
-| Login | Formulario de producto |
+| Productos | Formulario de producto |
 |---|---|
-| ![Login](docs/screenshots/login.jpg) | ![Formulario de producto](docs/screenshots/product-form.jpg) |
+| ![Productos](docs/screenshots/products.jpg) | ![Formulario de producto](docs/screenshots/product-form.jpg) |
 
-| Productos por categoría | Reporte de stock |
+| Categorías | Reporte de stock |
 |---|---|
-| ![Productos por categoría](docs/screenshots/categories.jpg) | ![Reporte de stock](docs/screenshots/report.jpg) |
+| ![Categorías](docs/screenshots/categories.jpg) | ![Reporte de stock](docs/screenshots/report.jpg) |
+
+| Login |
+|---|
+| ![Login](docs/screenshots/login.jpg) |
 
 ## Cómo levantar el proyecto
 
@@ -84,10 +90,12 @@ src
 │   │   ├── interceptors   # Agrega el JWT y maneja las respuestas 401
 │   │   ├── services       # Llamadas al API y sesión
 │   │   └── utils          # Lee las respuestas de error del API
+│   ├── layout             # Menú lateral y marco de la página
 │   ├── pages              # Una carpeta por pantalla
-│   └── shared             # Formulario de producto, modelos y categorías
+│   └── shared             # Componentes reutilizables, modelos y cálculos del inventario
 ├── environments           # URL del API
-└── testing                # Utilidades para las pruebas
+├── testing                # Utilidades para las pruebas
+└── styles.css             # Tema: colores y estilos sobre Bootstrap
 ```
 
 ## Comandos
