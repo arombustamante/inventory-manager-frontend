@@ -1,4 +1,4 @@
-<div class="d-flex justify-content-center align-items-center vh-100" 
+<div class="d-flex justify-content-center align-items-center vh-100"
      style="background: linear-gradient(135deg, #0d6efd, #003b99);">
 
   <div class="card shadow-lg p-4" style="width: 400px; border-radius: 14px;">
@@ -7,41 +7,39 @@
       <i class="bi bi-box-seam me-2"></i> Inventory Login
     </h3>
 
-    <!-- Username -->
-    <div class="mb-3">
-      <label class="form-label fw-semibold">Usuario</label>
-      <input 
-        type="text" 
-        class="form-control" 
-        [(ngModel)]="email"
-        placeholder="Ingresa tu usuario"
-        required
-      >
-    </div>
+    <form #loginForm="ngForm" (ngSubmit)="login(loginForm)" novalidate>
 
-    <!-- Password -->
-    <div class="mb-3">
-      <label class="form-label fw-semibold">Contraseña</label>
-      <input 
-        type="password" 
-        class="form-control" 
-        [(ngModel)]="password"
-        placeholder="••••••••"
-        required
-      >
-    </div>
+      <div *ngIf="error" class="alert alert-danger" role="alert">{{ error }}</div>
 
-    <!-- Button -->
-    <button 
-      class="btn btn-primary w-100 py-2 fw-semibold"
-      (click)="login()"
-    >
-      <i class="bi bi-door-open me-1"></i> Entrar al Inventario
-    </button>
+      <!-- Email -->
+      <div class="mb-3">
+        <label class="form-label fw-semibold" for="email">Email</label>
+        <input type="email" id="email" name="email" class="form-control" [(ngModel)]="email"
+          placeholder="you@example.com" autocomplete="username" required email #emailField="ngModel">
+        <div class="text-danger mt-1" *ngIf="emailField.invalid && emailField.touched">
+          Enter a valid email.
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="mb-3">
+        <label class="form-label fw-semibold" for="password">Password</label>
+        <input type="password" id="password" name="password" class="form-control" [(ngModel)]="password"
+          placeholder="••••••••" autocomplete="current-password" required #passwordField="ngModel">
+        <div class="text-danger mt-1" *ngIf="passwordField.invalid && passwordField.touched">
+          Password is required.
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold" [disabled]="loading">
+        <i class="bi bi-door-open me-1"></i> {{ loading ? 'Signing in...' : 'Sign in' }}
+      </button>
+
+    </form>
 
     <!-- Footer -->
     <div class="text-center mt-3 text-muted" style="font-size: 14px;">
-      <i class="bi bi-shield-lock me-1"></i> Sistema seguro con JWT
+      <i class="bi bi-shield-lock me-1"></i> Secured with JWT
     </div>
 
   </div>

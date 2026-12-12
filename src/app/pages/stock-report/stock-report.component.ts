@@ -1,88 +1,109 @@
-import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import {
+  ChangeDetectorRef,
+  Component,
+  ElementRef,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+} from '@angular/core';
+import { BarController, BarElement, CategoryScale, Chart, LinearScale, Tooltip } from 'chart.js';
 import { ProductService } from '../../core/services/product.service';
-import { Product } from '../../shared/models/products.component';
-import { Chart, registerables } from 'chart.js';
+import { toApiError } from '../../core/utils/api-error';
+import { mergeCategories } from '../../shared/constants/categories';
+import { Product } from '../../shared/models/product.model';
 
-Chart.register(...registerables);
+Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
+
+interface CategorySummary {
+  category: string;
+  totalStock: number;
+  totalValue: number;
+}
 
 @Component({
   selector: 'app-stock-report',
   standalone: true,
   imports: [CommonModule],
-  templateUrl: './stock-report.component.html'
+  templateUrl: './stock-report.component.html',
 })
-export class StockReportComponent implements OnInit {
+export class StockReportComponent implements OnInit, OnDestroy {
+  @ViewChild('stockChart') stockChart?: ElementRef<HTMLCanvasElement>;
+  @ViewChild('valueChart') valueChart?: ElementRef<HTMLCanvasElement>;
 
-  products: Product[] = [];
+  loading = true;
+  loaded = false;
+  error: string | null = null;
 
-  categories: string[] = [
-    "Groceries", "Drinks", "Dairy", "Bakery", "Snacks",
-    "Cleaning", "Personal Hygiene", "Home Care", "Canned Goods",
-    "Cold Cuts", "Grains and Cereals", "Oils and Sauces",
-    "Fresh Products", "Pets", "Baby Products", "Pharmacy",
-    "Liquor", "Frozen Foods", "Stationery", "Technology"
-  ];
-
-  stockByCategory: any[] = [];
-  valueByCategory: any[] = [];
+  summary: CategorySummary[] = [];
   lowStockProducts: Product[] = [];
 
-  constructor(private productService: ProductService) {}
+  private charts: Chart[] = [];
+  private destroyed = false;
+
+  constructor(
+    private productService: ProductService,
+    private changeDetector: ChangeDetectorRef,
+  ) {}
 
   ngOnInit(): void {
     this.productService.getProducts().subscribe({
-      next: (data) => {
-        this.products = data;
-        this.generateReport();
-        this.renderChart();
+      next: (products) => {
+        if (this.destroyed) return;
+        this.generateReport(products);
+        this.loading = false;
+        this.loaded = true;
+        // The canvases are inside an *ngIf, so render them before drawing the charts.
+        this.changeDetector.detectChanges();
+        this.renderCharts();
       },
-      error: (err) => console.error(err)
+      error: (error) => {
+        this.loading = false;
+        this.error = toApiError(error).message;
+      },
     });
   }
 
-  generateReport(): void {
-    this.stockByCategory = this.categories.map(cat => {
-      const items = this.products.filter(p => p.category === cat);
-      const totalStock = items.reduce((sum, p) => sum + p.stock, 0);
-      return { category: cat, totalStock };
-    });
-
-    this.valueByCategory = this.categories.map(cat => {
-      const items = this.products.filter(p => p.category === cat);
-      const totalValue = items.reduce((sum, p) => sum + (p.stock * p.price), 0);
-      return { category: cat, totalValue };
-    });
-
-    this.lowStockProducts = this.products.filter(p => p.stock <= 5);
+  ngOnDestroy(): void {
+    this.destroyed = true;
+    this.charts.forEach((chart) => chart.destroy());
   }
 
-  renderChart(): void {
-    const ctx = document.getElementById('stockChart') as HTMLCanvasElement;
+  private generateReport(products: Product[]): void {
+    this.summary = mergeCategories(products)
+      .map((category) => ({ category, items: products.filter((p) => p.category === category) }))
+      .filter(({ items }) => items.length > 0)
+      .map(({ category, items }) => ({
+        category,
+        totalStock: items.reduce((sum, p) => sum + p.stock, 0),
+        totalValue: items.reduce((sum, p) => sum + p.stock * p.price, 0),
+      }));
 
-    new Chart(ctx, {
+    this.lowStockProducts = products.filter((p) => p.stock <= 5);
+  }
+
+  private renderCharts(): void {
+    if (!this.stockChart || !this.valueChart) return;
+
+    this.charts = [
+      this.createBarChart(this.stockChart, 'Total Stock', this.summary.map((s) => s.totalStock), '#0d6efd'),
+      this.createBarChart(this.valueChart, 'Total Value ($)', this.summary.map((s) => s.totalValue), '#198754'),
+    ];
+  }
+
+  private createBarChart(
+    canvas: ElementRef<HTMLCanvasElement>,
+    label: string,
+    data: number[],
+    color: string,
+  ): Chart {
+    return new Chart(canvas.nativeElement, {
       type: 'bar',
       data: {
-        labels: this.categories,
-        datasets: [
-          {
-            label: 'Total Stock',
-            data: this.stockByCategory.map(x => x.totalStock),
-            backgroundColor: '#0d6efd'
-          },
-          {
-            label: 'Total Value ($)',
-            data: this.valueByCategory.map(x => x.totalValue),
-            backgroundColor: '#198754'
-          }
-        ]
+        labels: this.summary.map((s) => s.category),
+        datasets: [{ label, data, backgroundColor: color, maxBarThickness: 48 }],
       },
-      options: {
-        responsive: true,
-        plugins: {
-          legend: { position: 'top' }
-        }
-      }
+      options: { responsive: true, scales: { y: { beginAtZero: true } } },
     });
   }
 }

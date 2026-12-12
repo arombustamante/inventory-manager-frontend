@@ -11,57 +11,14 @@
   <!-- Body -->
   <div class="card-body px-4 py-4">
 
-    <form (ngSubmit)="updateProduct()" class="row g-4">
+    <div *ngIf="loadError" class="alert alert-danger mb-0" role="alert">
+      {{ loadError }} <a routerLink="/products" class="alert-link">Back to products</a>
+    </div>
 
-      <!-- Product Name -->
-      <div class="col-md-6">
-        <label class="form-label fw-semibold">
-          <i class="bi bi-box me-1"></i> Product Name
-        </label>
-        <input type="text" class="form-control form-control-lg rounded-3" [(ngModel)]="product.name" name="name"
-          placeholder="Enter product name" required>
-      </div>
+    <p *ngIf="!product && !loadError" class="text-muted mb-0">Loading product...</p>
 
-      <!-- Category -->
-      <div class="col-md-6">
-        <label class="form-label fw-semibold">
-          <i class="bi bi-tag-fill me-1"></i> Category
-        </label>
-        <select class="form-select form-select-lg rounded-3" [(ngModel)]="product.category" name="category" required>
-
-          <option *ngFor="let cat of categories" [value]="cat">
-            {{ cat }}
-          </option>
-
-        </select>
-      </div>
-
-      <!-- Stock -->
-      <div class="col-md-6">
-        <label class="form-label fw-semibold">
-          <i class="bi bi-boxes me-1"></i> Stock
-        </label>
-        <input type="number" class="form-control form-control-lg rounded-3" [(ngModel)]="product.stock" name="stock"
-          placeholder="Enter stock quantity" required min="0">
-      </div>
-
-      <!-- Price -->
-      <div class="col-md-6">
-        <label class="form-label fw-semibold">
-          <i class="bi bi-currency-dollar me-1"></i> Price
-        </label>
-        <input type="number" step="0.01" class="form-control form-control-lg rounded-3" [(ngModel)]="product.price"
-          name="price" placeholder="Enter price" required min="0">
-      </div>
-
-      <!-- Update Button -->
-      <div class="col-12">
-        <button type="submit" class="btn btn-warning btn-lg w-100 rounded-3 fw-semibold">
-          <i class="bi bi-check-circle-fill me-2"></i> Update Product
-        </button>
-      </div>
-
-    </form>
+    <app-product-form *ngIf="product" [product]="product" submitLabel="Update Product" [saving]="saving"
+      [error]="error" (save)="updateProduct($event)"></app-product-form>
 
   </div>
 </div>
@@ -73,7 +30,7 @@
     <div class="d-flex">
       <div class="toast-body">
         <i class="bi bi-pencil-square me-2"></i>
-        Product <strong>{{ product.name }}</strong> updated successfully.
+        Product <strong>{{ product?.name }}</strong> updated successfully.
       </div>
       <button type="button" class="btn-close btn-close-white me-2 m-auto"
         (click)="updatedSuccessfully = false"></button>
