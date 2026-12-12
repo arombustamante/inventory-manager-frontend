@@ -47,14 +47,14 @@
 
 <body>
 
-  <!-- Loader mientras Angular inicia -->
+  <!-- Loader shown while Angular starts -->
   <div class="app-loader" id="appLoader">
     <div class="loader-circle"></div>
   </div>
 
   <app-root></app-root>
 
-  <!-- Ocultar loader cuando Angular cargue -->
+  <!-- Hide the loader once the page is ready -->
   <script>
     window.addEventListener('DOMContentLoaded', () => {
       const loader = document.getElementById('appLoader');
