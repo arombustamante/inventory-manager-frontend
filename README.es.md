@@ -3,9 +3,15 @@
 [English](README.md) | **Español**
 
 [![CI](https://github.com/arombustamante/inventory-manager-frontend/actions/workflows/ci.yml/badge.svg)](https://github.com/arombustamante/inventory-manager-frontend/actions/workflows/ci.yml)
+![Angular](https://img.shields.io/badge/Angular-17-red)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-5-purple)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Aplicación web en Angular para gestionar un inventario de productos: panel de inicio, CRUD con búsqueda y filtros, y reporte de stock con gráficos, con login JWT.
 Es el frontend de [InventoryManagerAPI](https://github.com/arombustamante/InventoryManagerAPI) (Spring Boot).
+
+> JWT認証付きの在庫管理Webアプリ（Angular）。バックエンドは [InventoryManagerAPI](https://github.com/arombustamante/InventoryManagerAPI)（Java / Spring Boot）
 
 ![Panel de inicio](docs/screenshots/dashboard.jpg)
 
@@ -42,6 +48,14 @@ Es el frontend de [InventoryManagerAPI](https://github.com/arombustamante/Invent
 | Login |
 |---|
 | ![Login](docs/screenshots/login.jpg) |
+
+## Decisiones de diseño
+
+- **Un solo lugar para la autenticación.** Un interceptor funcional agrega el JWT a cada petición y maneja las respuestas `401` en un solo lugar, así que ninguna pantalla tiene que ocuparse por su cuenta de los tokens expirados.
+- **El API es la fuente de verdad de la validación.** Los formularios repiten las reglas del API para dar una respuesta rápida, pero los errores `ProblemDetail` del API también se asignan a cada campo, así que ambos lados nunca se contradicen.
+- **Filtros en la URL.** La búsqueda, los filtros, el orden y la página viven en los parámetros de la URL, así que una lista filtrada se puede recargar, guardar en favoritos o compartir.
+- **Cálculos fuera de los componentes.** Los totales del inventario y el valor por categoría son funciones simples en `shared`, lo que mantiene los componentes pequeños y hace que los cálculos sean fáciles de probar.
+- **Cada pantalla maneja sus estados.** Los estados de carga, vacío y error son parte de cada página, no algo añadido al final.
 
 ## Cómo levantar el proyecto
 
