@@ -3,9 +3,15 @@
 **English** | [Español](README.es.md)
 
 [![CI](https://github.com/arombustamante/inventory-manager-frontend/actions/workflows/ci.yml/badge.svg)](https://github.com/arombustamante/inventory-manager-frontend/actions/workflows/ci.yml)
+![Angular](https://img.shields.io/badge/Angular-17-red)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-5-purple)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Angular web app for managing a product inventory: a dashboard, product CRUD with search and filters, and a stock report with charts, behind a JWT login.
 It is the frontend of [InventoryManagerAPI](https://github.com/arombustamante/InventoryManagerAPI) (Spring Boot).
+
+> JWT認証付きの在庫管理Webアプリ（Angular）。バックエンドは [InventoryManagerAPI](https://github.com/arombustamante/InventoryManagerAPI)（Java / Spring Boot）
 
 ![Dashboard](docs/screenshots/dashboard.jpg)
 
@@ -42,6 +48,14 @@ It is the frontend of [InventoryManagerAPI](https://github.com/arombustamante/In
 | Login |
 |---|
 | ![Login](docs/screenshots/login.jpg) |
+
+## Design decisions
+
+- **One place for authentication.** A functional interceptor adds the JWT to every request and handles `401` responses in one place, so no screen has to deal with expired tokens on its own.
+- **The API is the source of truth for validation.** The forms repeat the API rules for quick feedback, but the API's `ProblemDetail` errors are also mapped to each field, so both sides never disagree.
+- **Filters in the URL.** Search, filters, sorting and page live in the query string, so a filtered list can be refreshed, bookmarked or shared.
+- **Calculations outside the components.** Inventory totals and value by category are plain functions in `shared`, which keeps components small and makes the math easy to unit test.
+- **Every screen handles its states.** Loading, empty and error states are part of each page, not an afterthought.
 
 ## Getting started
 
