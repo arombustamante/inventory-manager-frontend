@@ -1,6 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
-import { NgFor, NgIf } from '@angular/common';
+
 import { AuthService } from '../../core/services/auth.service';
 import { ToastService } from '../../core/services/toast.service';
 
@@ -10,8 +10,8 @@ declare const bootstrap: { Offcanvas: { getInstance(element: string): { hide(): 
 /** Layout of every screen that needs a login: side menu, page and confirmation message. */
 @Component({
   selector: 'app-shell',
-  standalone: true,
-  imports: [NgFor, NgIf, RouterLink, RouterOutlet],
+  imports: [RouterLink, RouterOutlet],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './shell.component.html',
 })
 export class ShellComponent {

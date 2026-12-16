@@ -7,23 +7,29 @@
 
 <app-page-state [loading]="loading" [error]="error" (retry)="load()"></app-page-state>
 
-<div *ngIf="loaded && categories.length === 0" class="panel empty-state">
-  <h2>No categories in use</h2>
-  <p>A category appears here when it has at least one product.</p>
-  <a routerLink="/products/add" class="btn btn-primary">New product</a>
-</div>
+@if (loaded && categories.length === 0) {
+  <div class="panel empty-state">
+    <h2>No categories in use</h2>
+    <p>A category appears here when it has at least one product.</p>
+    <a routerLink="/products/add" class="btn btn-primary">New product</a>
+  </div>
+}
 
 <div class="category-grid">
-  <a *ngFor="let item of categories" class="panel category-card" routerLink="/products"
-    [queryParams]="{ category: item.category }">
-    <h2>{{ item.category }}</h2>
-    <dl>
-      <div><dt>Products</dt><dd>{{ item.products | number }}</dd></div>
-      <div><dt>Units</dt><dd>{{ item.units | number }}</dd></div>
-      <div><dt>Value</dt><dd>{{ item.value | currency }}</dd></div>
-    </dl>
-    <span *ngIf="item.lowStock > 0" class="status status-low">
-      <i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i>{{ item.lowStock }} to restock
-    </span>
-  </a>
+  @for (item of categories; track item) {
+    <a class="panel category-card" routerLink="/products"
+      [queryParams]="{ category: item.category }">
+      <h2>{{ item.category }}</h2>
+      <dl>
+        <div><dt>Products</dt><dd>{{ item.products | number }}</dd></div>
+        <div><dt>Units</dt><dd>{{ item.units | number }}</dd></div>
+        <div><dt>Value</dt><dd>{{ item.value | currency }}</dd></div>
+      </dl>
+      @if (item.lowStock > 0) {
+        <span class="status status-low">
+          <i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i>{{ item.lowStock }} to restock
+        </span>
+      }
+    </a>
+  }
 </div>

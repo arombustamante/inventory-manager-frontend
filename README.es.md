@@ -17,7 +17,7 @@ Es el frontend de [InventoryManagerAPI](https://github.com/arombustamante/Invent
 
 ## Tecnologías
 
-- Angular 17 con componentes standalone, y guards e interceptores funcionales
+- Angular 22 con componentes standalone, control de flujo integrado (`@if`, `@for`), y guards e interceptores funcionales
 - TypeScript en modo estricto y RxJS
 - Bootstrap 5 y Bootstrap Icons
 - Chart.js 4
@@ -79,7 +79,7 @@ El API queda disponible en `http://localhost:8080`.
 
 ### 2. Levantar el frontend
 
-Requiere Node.js 20.9 o superior.
+Requiere Node.js 22.22.3 o superior (o 24.15+).
 
 ```bash
 git clone https://github.com/arombustamante/inventory-manager-frontend.git

@@ -4,7 +4,9 @@
     <div class="col-lg-8">
       <div class="panel panel-body">
 
-        <div *ngIf="error" class="alert alert-danger" role="alert">{{ error.message }}</div>
+        @if (error) {
+          <div class="alert alert-danger" role="alert">{{ error.message }}</div>
+        }
 
         <div class="row g-3">
           <!-- Name -->
@@ -12,10 +14,14 @@
             <label class="form-label" for="name">Name</label>
             <input type="text" id="name" class="form-control" name="name" [(ngModel)]="model.name" required
               maxlength="100" pattern=".*\S.*" #name="ngModel">
-            <div class="text-danger" *ngIf="name.invalid && name.touched">
-              Enter a name of up to 100 characters.
-            </div>
-            <div class="text-danger" *ngIf="error?.fields?.['name'] as message">{{ message }}</div>
+            @if (name.invalid && name.touched) {
+              <div class="text-danger">
+                Enter a name of up to 100 characters.
+              </div>
+            }
+            @if (error?.fields?.['name']; as message) {
+              <div class="text-danger">{{ message }}</div>
+            }
           </div>
 
           <!-- Category -->
@@ -24,10 +30,16 @@
             <select id="category" class="form-select" name="category" [(ngModel)]="model.category" required
               #category="ngModel">
               <option value="" disabled>Select a category</option>
-              <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+              @for (cat of categories; track cat) {
+                <option [value]="cat">{{ cat }}</option>
+              }
             </select>
-            <div class="text-danger" *ngIf="category.invalid && category.touched">Select a category.</div>
-            <div class="text-danger" *ngIf="error?.fields?.['category'] as message">{{ message }}</div>
+            @if (category.invalid && category.touched) {
+              <div class="text-danger">Select a category.</div>
+            }
+            @if (error?.fields?.['category']; as message) {
+              <div class="text-danger">{{ message }}</div>
+            }
           </div>
 
           <!-- Stock -->
@@ -35,8 +47,12 @@
             <label class="form-label" for="stock">Units in stock</label>
             <input type="number" id="stock" class="form-control" name="stock" [(ngModel)]="model.stock" required
               min="0" max="2147483647" step="1" pattern="\d+" #stock="ngModel">
-            <div class="text-danger" *ngIf="stock.invalid && stock.touched">Enter a whole number, 0 or more.</div>
-            <div class="text-danger" *ngIf="error?.fields?.['stock'] as message">{{ message }}</div>
+            @if (stock.invalid && stock.touched) {
+              <div class="text-danger">Enter a whole number, 0 or more.</div>
+            }
+            @if (error?.fields?.['stock']; as message) {
+              <div class="text-danger">{{ message }}</div>
+            }
           </div>
 
           <!-- Price -->
@@ -44,10 +60,14 @@
             <label class="form-label" for="price">Unit price ($)</label>
             <input type="number" id="price" class="form-control" name="price" [(ngModel)]="model.price" required
               min="0" step="0.01" pattern="\d{1,10}(\.\d{1,2})?" #price="ngModel">
-            <div class="text-danger" *ngIf="price.invalid && price.touched">
-              Enter 0 or more, with 2 decimals at most.
-            </div>
-            <div class="text-danger" *ngIf="error?.fields?.['price'] as message">{{ message }}</div>
+            @if (price.invalid && price.touched) {
+              <div class="text-danger">
+                Enter 0 or more, with 2 decimals at most.
+              </div>
+            }
+            @if (error?.fields?.['price']; as message) {
+              <div class="text-danger">{{ message }}</div>
+            }
           </div>
         </div>
 

@@ -7,72 +7,74 @@
 
 <app-page-state [loading]="loading" [error]="error" (retry)="load()"></app-page-state>
 
-<div *ngIf="loaded && summary.length === 0" class="panel empty-state">
-  <h2>Nothing to report yet</h2>
-  <p>The report appears when your inventory has products.</p>
-  <a routerLink="/products/add" class="btn btn-primary">New product</a>
-</div>
-
-<div *ngIf="summary.length > 0" class="row g-4">
-
-  <div class="col-xl-6">
-    <section class="panel">
-      <div class="panel-header"><h2>Inventory value</h2></div>
-      <div class="chart" [style.height.px]="chartHeight">
-        <canvas #valueChart role="img" aria-label="Inventory value by category. The table below has the same data."></canvas>
-      </div>
-    </section>
+@if (loaded && summary.length === 0) {
+  <div class="panel empty-state">
+    <h2>Nothing to report yet</h2>
+    <p>The report appears when your inventory has products.</p>
+    <a routerLink="/products/add" class="btn btn-primary">New product</a>
   </div>
+}
 
-  <div class="col-xl-6">
-    <section class="panel">
-      <div class="panel-header"><h2>Units in stock</h2></div>
-      <div class="chart" [style.height.px]="chartHeight">
-        <canvas #unitsChart role="img" aria-label="Units in stock by category. The table below has the same data."></canvas>
-      </div>
-    </section>
+@if (summary.length > 0) {
+  <div class="row g-4">
+    <div class="col-xl-6">
+      <section class="panel">
+        <div class="panel-header"><h2>Inventory value</h2></div>
+        <div class="chart" [style.height.px]="chartHeight">
+          <canvas #valueChart role="img" aria-label="Inventory value by category. The table below has the same data."></canvas>
+        </div>
+      </section>
+    </div>
+    <div class="col-xl-6">
+      <section class="panel">
+        <div class="panel-header"><h2>Units in stock</h2></div>
+        <div class="chart" [style.height.px]="chartHeight">
+          <canvas #unitsChart role="img" aria-label="Units in stock by category. The table below has the same data."></canvas>
+        </div>
+      </section>
+    </div>
+    <div class="col-12">
+      <section class="panel">
+        <div class="panel-header"><h2>Totals</h2></div>
+        <div class="table-responsive">
+          <table class="table data-table">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th class="text-end">Products</th>
+                <th class="text-end">To restock</th>
+                <th class="text-end">Units</th>
+                <th class="text-end">Value</th>
+                <th class="text-end">Share of value</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of summary; track item) {
+                <tr>
+                  <td>
+                    <a class="row-link" routerLink="/products" [queryParams]="{ category: item.category }">{{ item.category }}</a>
+                  </td>
+                  <td class="text-end">{{ item.products | number }}</td>
+                  <td class="text-end">{{ item.lowStock | number }}</td>
+                  <td class="text-end">{{ item.units | number }}</td>
+                  <td class="text-end">{{ item.value | currency }}</td>
+                  <td class="text-end">{{ (totals.value ? item.value / totals.value : 0) | percent: '1.0-1' }}</td>
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">Total</th>
+                <td class="text-end">{{ totals.products | number }}</td>
+                <td></td>
+                <td class="text-end">{{ totals.units | number }}</td>
+                <td class="text-end">{{ totals.value | currency }}</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </section>
+    </div>
   </div>
-
-  <div class="col-12">
-    <section class="panel">
-      <div class="panel-header"><h2>Totals</h2></div>
-      <div class="table-responsive">
-        <table class="table data-table">
-          <thead>
-            <tr>
-              <th>Category</th>
-              <th class="text-end">Products</th>
-              <th class="text-end">To restock</th>
-              <th class="text-end">Units</th>
-              <th class="text-end">Value</th>
-              <th class="text-end">Share of value</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let item of summary">
-              <td>
-                <a class="row-link" routerLink="/products" [queryParams]="{ category: item.category }">{{ item.category }}</a>
-              </td>
-              <td class="text-end">{{ item.products | number }}</td>
-              <td class="text-end">{{ item.lowStock | number }}</td>
-              <td class="text-end">{{ item.units | number }}</td>
-              <td class="text-end">{{ item.value | currency }}</td>
-              <td class="text-end">{{ (totals.value ? item.value / totals.value : 0) | percent: '1.0-1' }}</td>
-            </tr>
-          </tbody>
-          <tfoot>
-            <tr>
-              <th scope="row">Total</th>
-              <td class="text-end">{{ totals.products | number }}</td>
-              <td></td>
-              <td class="text-end">{{ totals.units | number }}</td>
-              <td class="text-end">{{ totals.value | currency }}</td>
-              <td></td>
-            </tr>
-          </tfoot>
-        </table>
-      </div>
-    </section>
-  </div>
-
-</div>
+}

@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { StockStatus, stockStatus } from '../../utils/inventory';
 
 const ICONS: Record<StockStatus, string> = {
@@ -10,7 +10,7 @@ const LABELS: Record<StockStatus, string> = { low: 'Low', medium: 'Medium', heal
 
 @Component({
   selector: 'app-stock-badge',
-  standalone: true,
+  changeDetection: ChangeDetectionStrategy.Eager,
   template: `<span class="status status-{{ status }}"><i class="bi {{ icon }}" aria-hidden="true"></i>{{ label }}</span>`,
 })
 export class StockBadgeComponent {
