@@ -31,11 +31,11 @@ Es el frontend de [InventoryManagerAPI](https://github.com/arombustamante/Invent
 **Cómo encaja en el sistema.** La app obtiene los productos de [InventoryManagerAPI](https://github.com/arombustamante/InventoryManagerAPI), que los valida y los guarda en MySQL. Los totales, el estado del stock y los gráficos se calculan en el navegador a partir de esa lista, así todas las pantallas muestran los mismos números.
 
 ```mermaid
-flowchart LR
-    Admin(["Administrador"]) --> FE["inventory-manager-frontend<br/>Angular · :4200"]
-    FE -->|"HTTP + JSON<br/>Bearer JWT"| API["InventoryManagerAPI<br/>Spring Boot · :8080"]
-    API --> DB[("MySQL 8")]
+flowchart TB
+    Admin(["Administrador"]) --> FE["Esta app<br/>Angular · puerto 4200"]
+    FE -->|"HTTP + JSON, Bearer JWT"| API["InventoryManagerAPI<br/>Spring Boot · puerto 8080"]
     Dev(["Desarrollador"]) -->|"Swagger UI / curl"| API
+    API -->|"SQL"| DB[("MySQL 8")]
 ```
 
 **Reglas de negocio principales**
