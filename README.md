@@ -31,11 +31,11 @@ It is the frontend of [InventoryManagerAPI](https://github.com/arombustamante/In
 **How it fits in the system.** The app gets the products from [InventoryManagerAPI](https://github.com/arombustamante/InventoryManagerAPI), which validates and stores them in MySQL. Totals, stock status and charts are calculated in the browser from that list, so every screen shows the same numbers.
 
 ```mermaid
-flowchart LR
-    Admin(["Administrator"]) --> FE["inventory-manager-frontend<br/>Angular · :4200"]
-    FE -->|"HTTP + JSON<br/>Bearer JWT"| API["InventoryManagerAPI<br/>Spring Boot · :8080"]
-    API --> DB[("MySQL 8")]
+flowchart TB
+    Admin(["Administrator"]) --> FE["This app<br/>Angular · port 4200"]
+    FE -->|"HTTP + JSON, Bearer JWT"| API["InventoryManagerAPI<br/>Spring Boot · port 8080"]
     Dev(["Developer"]) -->|"Swagger UI / curl"| API
+    API -->|"SQL"| DB[("MySQL 8")]
 ```
 
 **Main business rules**
