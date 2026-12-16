@@ -21,7 +21,7 @@ Es el frontend de [InventoryManagerAPI](https://github.com/arombustamante/Invent
 - TypeScript en modo estricto y RxJS
 - Bootstrap 5 y Bootstrap Icons
 - Chart.js 4
-- Jasmine y Karma para las pruebas unitarias
+- Vitest (con jsdom) para las pruebas unitarias
 - GitHub Actions
 
 ## Funcionalidades
@@ -119,7 +119,7 @@ src
 | `npm start` | Servidor de desarrollo en `http://localhost:4200` |
 | `npm run build` | Build de producción en `dist/` |
 | `npm test` | Pruebas unitarias en modo watch |
-| `npm run test:ci` | Pruebas unitarias una sola vez, en Chrome sin ventana |
+| `npm run test:ci` | Pruebas unitarias una sola vez, con Vitest |
 
 GitHub Actions ejecuta las pruebas y el build de producción en cada pull request y en cada push a `main`.
 

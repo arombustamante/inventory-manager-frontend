@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ProductRequest } from '../../models/product.model';
 import { ProductFormComponent } from './product-form.component';
@@ -9,23 +9,24 @@ describe('ProductFormComponent', () => {
 
   beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([])] }));
 
-  const submitWith = (product: ProductRequest) => {
+  const submitWith = async (product: ProductRequest) => {
     fixture = TestBed.createComponent(ProductFormComponent);
     fixture.componentInstance.product = product;
     saved = [];
     fixture.componentInstance.save.subscribe((value) => saved.push(value));
     fixture.detectChanges();
-    tick();
+    // ngModel writes its values asynchronously.
+    await fixture.whenStable();
     fixture.nativeElement.querySelector('button[type=submit]').click();
     fixture.detectChanges();
   };
 
   const valid: ProductRequest = { name: 'Hammer', category: 'Tools', stock: 5, price: 9.99 };
 
-  it('emits a valid product without extra spaces, even with an unknown category', fakeAsync(() => {
-    submitWith({ ...valid, name: ' Hammer ' });
+  it('emits a valid product without extra spaces, even with an unknown category', async () => {
+    await submitWith({ ...valid, name: ' Hammer ' });
     expect(saved).toEqual([valid]);
-  }));
+  });
 
   const invalid: [string, Partial<ProductRequest>][] = [
     ['a blank name', { name: '   ' }],
@@ -37,10 +38,10 @@ describe('ProductFormComponent', () => {
   ];
 
   invalid.forEach(([name, change]) =>
-    it(`rejects ${name}`, fakeAsync(() => {
-      submitWith({ ...valid, ...change });
+    it(`rejects ${name}`, async () => {
+      await submitWith({ ...valid, ...change });
       expect(saved).toEqual([]);
       expect(fixture.nativeElement.querySelectorAll('.text-danger').length).toBe(1);
-    })),
+    }),
   );
 });

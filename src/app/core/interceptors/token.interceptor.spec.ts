@@ -1,3 +1,4 @@
+import type { Mock } from 'vitest';
 import { HttpClient, provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -10,11 +11,11 @@ describe('tokenInterceptor', () => {
   const loginUrl = `${environment.apiUrl}/auth/login`;
   let client: HttpClient;
   let http: HttpTestingController;
-  let router: jasmine.SpyObj<Router>;
+  let router: { navigate: Mock };
 
   beforeEach(() => {
     localStorage.setItem('token', 'abc');
-    router = jasmine.createSpyObj<Router>('Router', ['navigate']);
+    router = { navigate: vi.fn() };
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(withXhr(), withInterceptors([tokenInterceptor])),
@@ -41,7 +42,7 @@ describe('tokenInterceptor', () => {
   it('does not send the token to other servers', () => {
     client.get('https://example.com/data').subscribe();
     const req = http.expectOne('https://example.com/data');
-    expect(req.request.headers.has('Authorization')).toBeFalse();
+    expect(req.request.headers.has('Authorization')).toBe(false);
     req.flush({});
   });
 
@@ -52,7 +53,7 @@ describe('tokenInterceptor', () => {
 
     expect(status).toBe(401);
     expect(localStorage.getItem('token')).toBeNull();
-    expect(router.navigate).toHaveBeenCalledOnceWith(['/login']);
+    expect(router.navigate).toHaveBeenCalledExactlyOnceWith(['/login']);
   });
 
   it('does not redirect when the login itself fails', () => {

@@ -14,7 +14,7 @@ describe('authGuard', () => {
   };
 
   it('allows the route when the user is logged in', () => {
-    expect(run(true)).toBeTrue();
+    expect(run(true)).toBe(true);
   });
 
   it('redirects to login when the user is not logged in', () => {

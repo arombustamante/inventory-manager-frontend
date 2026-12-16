@@ -21,7 +21,7 @@ It is the frontend of [InventoryManagerAPI](https://github.com/arombustamante/In
 - TypeScript in strict mode and RxJS
 - Bootstrap 5 and Bootstrap Icons
 - Chart.js 4
-- Jasmine and Karma for unit tests
+- Vitest (with jsdom) for unit tests
 - GitHub Actions
 
 ## Features
@@ -119,7 +119,7 @@ src
 | `npm start` | Development server at `http://localhost:4200` |
 | `npm run build` | Production build in `dist/` |
 | `npm test` | Unit tests in watch mode |
-| `npm run test:ci` | Unit tests once, in headless Chrome |
+| `npm run test:ci` | Unit tests once, with Vitest |
 
 GitHub Actions runs the tests and the production build on every pull request and every push to `main`.
 
