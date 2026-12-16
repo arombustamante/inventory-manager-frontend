@@ -1,6 +1,6 @@
 # CLAUDE.md — inventory-manager-frontend
 
-Architecture guide for the frontend: what each folder, component and flow does, the rules the code follows, and why it is built that way.
+Guide to the frontend: what the project is and what problem it solves, its business rules, how information flows through it, what each folder, component and flow does, the rules the code follows, and why it is built that way.
 
 ---
 
@@ -12,13 +12,44 @@ Upgraded from Angular 17 to 22 (one major version at a time with `ng update`). U
 
 ---
 
-## 1. What the project is
+## 1. Project summary
 
-Angular web app for managing a product inventory, with a CRM-style layout (side menu, dashboard, filterable lists).
+### 1.1 What it is
+Angular web app for managing a product inventory, with a CRM-style layout (side menu, dashboard, filterable lists). It is the frontend of [`InventoryManagerAPI`](https://github.com/arombustamante/InventoryManagerAPI) (Spring Boot, at `http://localhost:8080`), and together they form the **Inventory Manager** system. The API has its own `CLAUDE.md`.
 
 - The user logs in with email and password and gets a **JWT** from the API.
 - Every screen except login needs that token.
-- It is the frontend of [`InventoryManagerAPI`](https://github.com/arombustamante/InventoryManagerAPI) (Spring Boot, at `http://localhost:8080`). The API has its own `CLAUDE.md`.
+- The API stores and validates the products; this app shows them, turns them into totals and charts, and lets the user change them.
+
+### 1.2 The problem it solves
+A small business that keeps its stock in a spreadsheet cannot easily answer everyday questions: *what is running out?*, *how much money is in the warehouse?*, *which category is worth the most?* It also has to type data by hand, with nothing stopping mistakes. This app answers those questions at a glance and makes changes safe:
+
+- **Dashboard:** inventory value, units, number of products and categories, and what needs restocking.
+- **Product list:** search, filter by category and stock status, sort and page through the products; filtered views can be shared as links.
+- **Product form:** create and edit with validation and a live preview of the stock value and status.
+- **Categories and stock report:** totals per category, with charts and a table with the same data.
+- **Clear feedback:** confirmations as toasts, errors inside the page, and a server failure never looks like an empty inventory.
+
+### 1.3 Who uses it
+An **administrator** (the API only has the `ADMIN` role) who manages the stock of the business from a desktop or mobile browser.
+
+### 1.4 Scope
+- **Included:** login and logout, dashboard, product list with filters, create, edit and delete, categories, stock report, responsive layout.
+- **Not included:** user management or sign-up, read-only users, stock movement history, import/export, public deployment. See section 15.
+
+### 1.5 The whole system
+```
+┌─────────────────────────── Browser ───────────────────────────┐
+│  Screens (pages/) ─► services (core/) ─► tokenInterceptor      │
+│        ▲                                     │ + Bearer JWT    │
+│        │ shared/utils/inventory.ts           │                 │
+│        │ (status, totals, by category)       ▼                 │
+│  localStorage: token                 HttpClient                │
+└──────────────────────────────────────────────┬────────────────┘
+                                               │ HTTP + JSON
+                                               ▼
+                        InventoryManagerAPI (Spring Boot, :8080) ──► MySQL
+```
 
 ---
 
@@ -160,7 +191,30 @@ Specs (`*.spec.ts`) live next to the file they test.
 
 ---
 
-## 6. Routes and main flows
+## 6. Routes and information flow
+
+### 6.1 How data moves through the app
+```
+                 ┌──────────────── one screen (e.g. dashboard) ────────────────┐
+API ─JSON─► ProductService.getProducts() ─► Product[] ─► shared/utils/inventory.ts
+                                                          │ stockStatus, summarizeByCategory, sumBy
+                                                          ▼
+                                       component fields (totals, lists) ─► template
+                 └──────────────────────────────────────────────────────────────┘
+
+User action ─► form / button ─► ProductService (POST · PUT · DELETE) ─► API
+                                   │ success                     │ error
+                                   ▼                             ▼
+                      ToastService.show(...)          toApiError() → message in the page
+                      + navigate / reload list        (+ field errors on a 400)
+```
+- **The API is the only source of truth for products.** Each screen asks for the full list when it opens (or for one product, in edit), and nothing is cached between screens.
+- **All derived numbers are calculated in the browser**, from that list, with the functions in `shared/utils/inventory.ts`. The same functions feed the dashboard, categories, report, list and badges, so they always agree.
+- **The URL is the source of truth for the list filters** (`q`, `category`, `status`).
+- **The token lives in `localStorage`.** The interceptor reads it for each API call; the guard and the shell read its `exp` and `sub`.
+- **The toast lives in `ToastService`** (a signal), so it survives the navigation after saving or deleting.
+
+### 6.2 Routes
 
 | Route | Screen |
 |---|---|
@@ -171,6 +225,8 @@ Specs (`*.spec.ts`) live next to the file they test.
 | `/products/categories` | Categories |
 | `/products/report` | Stock report, loaded on demand so Chart.js is not in the initial bundle |
 | anything else | Redirects to the dashboard |
+
+### 6.3 Main flows
 
 **Login:** form → `POST /auth/login` → the token is saved → `/dashboard`. A wrong password shows the API message in the page.
 
@@ -198,7 +254,40 @@ Loading, empty and error are three different states: an API failure must never l
 
 ---
 
-## 8. API contract
+## 8. Business rules and API contract
+
+### 8.1 Business rules
+The API enforces the rules about valid data and access (see its `CLAUDE.md`, section 8.1). These are the rules this app adds or repeats. Where a number appears, it is defined in the file named.
+
+**Stock and money** (`shared/utils/inventory.ts`)
+| # | Rule |
+|---|---|
+| B1 | Stock status: **Low** with 5 units or fewer (`LOW_STOCK`), **Medium** from 6 to 20, **Healthy** over 20 |
+| B2 | A product with 0 units is shown as **Out of stock** (it still counts as Low in filters and totals) (`stock-badge`) |
+| B3 | "To restock" means status Low (5 units or fewer) |
+| B4 | Stock value of a product = units × unit price. Inventory value = sum of every product's stock value |
+| B5 | Totals by category: number of products, units, value and products to restock. Only categories with at least one product appear |
+| B6 | Prices are shown in US dollars with 2 decimals |
+
+**Screens**
+| # | Rule | Where |
+|---|---|---|
+| B7 | Dashboard: the 6 categories with the highest value, all products to restock ordered from fewest units, and the 5 most recently created products (highest id) | `dashboard` |
+| B8 | Categories page: one card per category in use, in alphabetical order; a card opens the list filtered by that category | `categories` |
+| B9 | Stock report: categories from highest to lowest value, each with its share of the total value | `stock-report` |
+| B10 | Product list: search by name (contains, ignoring case), filter by category and by stock status, sort by any column (name ascending by default), 10 products per page | `inventory-list` |
+| B11 | The category list in forms and filters is the default list plus any category that comes from the API, so no product is ever hidden | `shared/constants/categories.ts` |
+| B12 | Deleting asks for confirmation in a dialog and cannot be undone | `inventory-list` |
+| B13 | The product name is trimmed before saving | `product-form` |
+
+**Session**
+| # | Rule | Where |
+|---|---|---|
+| B14 | A session is valid while the token can be read and its `exp` has not passed; the API still checks the signature | `AuthService` |
+| B15 | On any 401 from the API (except the login itself) the token is removed and the user goes to `/login` | `tokenInterceptor` |
+| B16 | The token is only sent to the API URL, never to other servers or to `/auth/` | `tokenInterceptor` |
+
+### 8.2 API contract
 
 | Method | Path | Body | Response |
 |---|---|---|---|
@@ -208,6 +297,8 @@ Loading, empty and error are three different states: an API failure must never l
 | `POST` | `/api/products` | `ProductRequest` | `201` + `Product` |
 | `PUT` | `/api/products/{id}` | `ProductRequest` | `Product` |
 | `DELETE` | `/api/products/{id}` | — | `204` |
+
+### 8.3 Form validation
 
 The form repeats the rules of `ProductRequest.java`. **If they change in the API, change them here too:**
 
@@ -266,7 +357,7 @@ Without tests yet: dashboard, categories, report, login, add and edit screens, a
 ## 13. Project conventions
 
 - **Commits:** in English, Conventional Commits (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `ci:`, `chore:`). One commit per topic.
-- **Work on a branch** and merge into `main` with a pull request, once CI passes.
+- **Work on a branch**, run the tests and the build, then merge it into `main` locally with `git merge --no-ff` and push. No pull requests: it is a one-person project. Check that CI passes on `main` after the push.
 - **Language:** code, interface text and commits in English.
 - **Components:** standalone, with constructor injection. Templates in their own file, except very small ones.
 - **Functional style** for guards and interceptors.
