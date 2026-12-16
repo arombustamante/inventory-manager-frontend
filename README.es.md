@@ -32,8 +32,8 @@ Es el frontend de [InventoryManagerAPI](https://github.com/arombustamante/Invent
 
 ```mermaid
 flowchart TB
-    Admin(["Administrador"]) --> FE["Esta app<br/>Angular · puerto 4200"]
-    FE -->|"HTTP + JSON, Bearer JWT"| API["InventoryManagerAPI<br/>Spring Boot · puerto 8080"]
+    Admin(["Administrador"]) --> FE["Esta app<br/>Angular · :4200"]
+    FE -->|"HTTP + JSON, Bearer JWT"| API["InventoryManagerAPI<br/>Spring Boot · :8080"]
     Dev(["Desarrollador"]) -->|"Swagger UI / curl"| API
     API -->|"SQL"| DB[("MySQL 8")]
 ```
