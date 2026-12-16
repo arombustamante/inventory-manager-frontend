@@ -5,11 +5,17 @@
   </div>
 </div>
 
-<div *ngIf="loadError" class="alert alert-danger" role="alert">
-  {{ loadError }} <a routerLink="/products" class="alert-link">Back to products</a>
-</div>
+@if (loadError) {
+  <div class="alert alert-danger" role="alert">
+    {{ loadError }} <a routerLink="/products" class="alert-link">Back to products</a>
+  </div>
+}
 
-<p *ngIf="!product && !loadError" class="text-secondary">Loading product...</p>
+@if (!product && !loadError) {
+  <p class="text-secondary">Loading product...</p>
+}
 
-<app-product-form *ngIf="product" [product]="product" submitLabel="Save changes" [saving]="saving" [error]="error"
+@if (product) {
+  <app-product-form [product]="product" submitLabel="Save changes" [saving]="saving" [error]="error"
   (save)="updateProduct($event)"></app-product-form>
+}

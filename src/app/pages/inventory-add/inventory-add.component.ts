@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { ProductService } from '../../core/services/product.service';
 import { ToastService } from '../../core/services/toast.service';
@@ -8,8 +8,8 @@ import { ProductRequest } from '../../shared/models/product.model';
 
 @Component({
   selector: 'app-inventory-add',
-  standalone: true,
   imports: [RouterLink, ProductFormComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './inventory-add.component.html',
 })
 export class InventoryAddComponent {

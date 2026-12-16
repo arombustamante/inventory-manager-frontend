@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { ProductService } from '../../core/services/product.service';
 import { toApiError } from '../../core/utils/api-error';
@@ -8,8 +8,8 @@ import { CategorySummary, summarizeByCategory } from '../../shared/utils/invento
 
 @Component({
   selector: 'app-categories',
-  standalone: true,
   imports: [CommonModule, RouterLink, PageStateComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './categories.component.html',
 })
 export class CategoriesComponent implements OnInit {

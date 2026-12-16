@@ -1,5 +1,4 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ProductService } from '../../core/services/product.service';
 import { ToastService } from '../../core/services/toast.service';
@@ -9,8 +8,8 @@ import { Product, ProductRequest } from '../../shared/models/product.model';
 
 @Component({
   selector: 'app-inventory-edit',
-  standalone: true,
-  imports: [CommonModule, RouterLink, ProductFormComponent],
+  imports: [RouterLink, ProductFormComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './inventory-edit.component.html',
 })
 export class InventoryEditComponent implements OnInit {

@@ -1,5 +1,5 @@
 import { CommonModule, formatCurrency, formatNumber } from '@angular/common';
-import { ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { BarController, BarElement, CategoryScale, Chart, LinearScale, Tooltip } from 'chart.js';
 import { ProductService } from '../../core/services/product.service';
@@ -11,8 +11,8 @@ Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
 
 @Component({
   selector: 'app-stock-report',
-  standalone: true,
   imports: [CommonModule, RouterLink, PageStateComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './stock-report.component.html',
 })
 export class StockReportComponent implements OnInit, OnDestroy {
@@ -63,7 +63,7 @@ export class StockReportComponent implements OnInit, OnDestroy {
         };
         this.loading = false;
         this.loaded = true;
-        // The canvases are inside an *ngIf, so render them before drawing the charts.
+        // The canvases are inside an @if, so render them before drawing the charts.
         this.changeDetector.detectChanges();
         this.renderCharts();
       },

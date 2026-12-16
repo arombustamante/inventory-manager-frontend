@@ -8,7 +8,7 @@ Architecture guide for the frontend: what each folder, component and flow does, 
 
 **Working and published (December 2026).** Every screen works against the real API. 34 unit tests pass, and GitHub Actions runs them and the production build on every pull request and every push to `main`.
 
-Main pending item: Angular 17 is out of support and has known vulnerabilities that only a major upgrade fixes. See section 15.
+Upgraded from Angular 17 to 22 (one major version at a time with `ng update`). `npm audit --omit=dev` reports 0 vulnerabilities.
 
 ---
 
@@ -42,8 +42,8 @@ The app needs the API running. The port must be **4200**: it is the only origin 
 
 | Technology | Version | Used for |
 |---|---|---|
-| Angular | 17.3 | Framework: standalone components, router, template-driven forms |
-| TypeScript | 5.4 (strict) | Language, with `strictTemplates` |
+| Angular | 22.3 | Framework: standalone components, router, template-driven forms |
+| TypeScript | 6.0 (strict) | Language, with `strictTemplates` |
 | RxJS | 7.8 | HTTP calls |
 | Bootstrap | 5.3 | Grid, forms, modal and mobile menu (CSS and JS) |
 | Bootstrap Icons | 1.13 | Icons |
@@ -284,14 +284,15 @@ Without tests yet: dashboard, categories, report, login, add and edit screens, a
 - **Bootstrap's script is also in the `test` section of `angular.json`.** Without it, `closeMenu()` fails in the tests because `bootstrap` is not defined.
 - **`isActive` in the shell is written by hand:** with `routerLinkActive`, "Products" would also look active on Categories and Report, which share its path.
 - **The list keeps the chosen category as an option** even after deleting its last product. Otherwise the filter would look blank.
-- **The report calls `detectChanges()` before drawing:** the canvases are inside an `*ngIf` and do not exist until then.
+- **The report calls `detectChanges()` before drawing:** the canvases are inside an `@if` and do not exist until then.
 - **`.table-responsive { position: relative }`** keeps the visually hidden header from widening the page on mobile.
 
 ---
 
 ## 15. Known limitations
 
-- Angular 17 is out of support. `npm audit --omit=dev` reports 8 vulnerabilities (4 high, 4 moderate), fixed only in newer major versions. Upgrade one major version at a time with `ng update`; do not run `npm audit fix --force`.
+- The app still uses zone.js (`provideZoneChangeDetection()` in `app.config.ts`) and `ChangeDetectionStrategy.Eager` in every component, to keep the pre-v22 behavior. Going zoneless/OnPush is possible but needs every screen checked.
+- Karma is deprecated, and `npm audit` (dev only) reports moderate issues in its dependencies. `ng update @angular/cli --name migrate-karma-to-vitest` would move the tests to Vitest.
 - No public deployment. It needs the production API URL, and the API only accepts `http://localhost:4200` (fixed in its `SecurityConfig`).
 - Search, filters and pages are calculated in the browser, because the API returns every product. Fine for hundreds of products, not for many thousands.
 - The API only has the `ADMIN` role, so the interface has no read-only mode.

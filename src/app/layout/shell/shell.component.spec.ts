@@ -1,4 +1,4 @@
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ShellComponent } from './shell.component';
@@ -7,7 +7,7 @@ describe('ShellComponent', () => {
   it('lets the browser open the menu links in a new tab', () => {
     TestBed.configureTestingModule({
       imports: [ShellComponent],
-      providers: [provideRouter([]), provideHttpClient()],
+      providers: [provideRouter([]), provideHttpClient(withXhr())],
     });
     const fixture = TestBed.createComponent(ShellComponent);
     fixture.detectChanges();

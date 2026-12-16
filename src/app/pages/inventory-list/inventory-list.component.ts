@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { Component, DestroyRef, OnInit, inject, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -15,8 +15,8 @@ type SortKey = 'name' | 'category' | 'stock' | 'price';
 
 @Component({
   selector: 'app-inventory-list',
-  standalone: true,
   imports: [CommonModule, FormsModule, RouterLink, PageStateComponent, StockBadgeComponent],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './inventory-list.component.html',
 })
 export class InventoryListComponent implements OnInit {
