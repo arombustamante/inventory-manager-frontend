@@ -8,7 +8,7 @@ Architecture guide for the frontend: what each folder, component and flow does, 
 
 **Working and published (December 2026).** Every screen works against the real API. 34 unit tests pass, and GitHub Actions runs them and the production build on every pull request and every push to `main`.
 
-Upgraded from Angular 17 to 22 (one major version at a time with `ng update`). `npm audit --omit=dev` reports 0 vulnerabilities.
+Upgraded from Angular 17 to 22 (one major version at a time with `ng update`). Unit tests moved from Karma + Jasmine to Vitest. `npm audit` reports 0 vulnerabilities.
 
 ---
 
@@ -48,7 +48,7 @@ The app needs the API running. The port must be **4200**: it is the only origin 
 | Bootstrap | 5.3 | Grid, forms, modal and mobile menu (CSS and JS) |
 | Bootstrap Icons | 1.13 | Icons |
 | Chart.js | 4 | Charts of the stock report |
-| Jasmine + Karma | 5.1 / 6.4 | Unit tests in headless Chrome |
+| Vitest + jsdom | 5 / 31 | Unit tests (`@angular/build:unit-test` builder), no browser needed |
 | GitHub Actions | Node 22 | CI |
 
 Bootstrap comes from npm and is loaded through `angular.json`, not from a CDN.
@@ -224,7 +224,7 @@ The form repeats the rules of `ProductRequest.java`. **If they change in the API
 
 - `src/environments/environment.ts` — production build. **It still points to `http://localhost:8080`**; change it before deploying.
 - `src/environments/environment.development.ts` — used by `npm start`.
-- `angular.json` — global styles and scripts, and the bundle budget (warning at 800 kB, error at 1 MB; it is about 741 kB now).
+- `angular.json` — global styles and scripts, and the bundle budget (warning at 900 kB, error at 1 MB; it is about 805 kB now).
 
 These files end up in the browser, so they must never contain secrets.
 
@@ -281,7 +281,8 @@ Without tests yet: dashboard, categories, report, login, add and edit screens, a
 ## 14. Non-obvious details (gotchas)
 
 - **Do not use `data-bs-dismiss` on links.** Bootstrap cancels the click and Cmd/Ctrl + click stops opening a new tab. The menu links call `closeMenu()` instead.
-- **Bootstrap's script is also in the `test` section of `angular.json`.** Without it, `closeMenu()` fails in the tests because `bootstrap` is not defined.
+- **The tests do not load Bootstrap's script.** `shell.component.spec.ts` defines a minimal `bootstrap.Offcanvas` on `globalThis`; without it, `closeMenu()` fails because `bootstrap` is not defined.
+- **No `fakeAsync` in the tests.** Vitest does not run in zone.js's ProxyZone; use `async` tests with `await fixture.whenStable()` instead.
 - **`isActive` in the shell is written by hand:** with `routerLinkActive`, "Products" would also look active on Categories and Report, which share its path.
 - **The list keeps the chosen category as an option** even after deleting its last product. Otherwise the filter would look blank.
 - **The report calls `detectChanges()` before drawing:** the canvases are inside an `@if` and do not exist until then.
@@ -292,7 +293,7 @@ Without tests yet: dashboard, categories, report, login, add and edit screens, a
 ## 15. Known limitations
 
 - The app still uses zone.js (`provideZoneChangeDetection()` in `app.config.ts`) and `ChangeDetectionStrategy.Eager` in every component, to keep the pre-v22 behavior. Going zoneless/OnPush is possible but needs every screen checked.
-- Karma is deprecated, and `npm audit` (dev only) reports moderate issues in its dependencies. `ng update @angular/cli --name migrate-karma-to-vitest` would move the tests to Vitest.
+- The tests run in jsdom, not a real browser, so layout and CSS are not covered.
 - No public deployment. It needs the production API URL, and the API only accepts `http://localhost:4200` (fixed in its `SecurityConfig`).
 - Search, filters and pages are calculated in the browser, because the API returns every product. Fine for hundreds of products, not for many thousands.
 - The API only has the `ADMIN` role, so the interface has no read-only mode.
@@ -309,4 +310,4 @@ Without tests yet: dashboard, categories, report, login, add and edit screens, a
 - **Why load the report on demand?** Chart.js is only downloaded by whoever opens it.
 - **Why no NgRx?** Each screen reads its own data and little is shared. A service with a signal is enough for the toast.
 - **Why two charts and not one with two axes?** Units and dollars have different scales, and sharing a chart makes them easy to misread.
-- **What would you improve?** Upgrade Angular, test every screen, add end-to-end tests, paginate in the API and deploy it.
+- **What would you improve?** Go zoneless, test every screen, add end-to-end tests, paginate in the API and deploy it.

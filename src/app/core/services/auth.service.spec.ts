@@ -34,23 +34,23 @@ describe('AuthService', () => {
   });
 
   it('is not logged in without a token', () => {
-    expect(service.isLogged()).toBeFalse();
+    expect(service.isLogged()).toBe(false);
   });
 
   it('is logged in with a token that has not expired', () => {
     // These characters produce - and _ in the base64url payload.
     service.saveToken(fakeJwt({ sub: '???>>>~~~', exp: inOneHour() }));
-    expect(service.isLogged()).toBeTrue();
+    expect(service.isLogged()).toBe(true);
   });
 
   it('is not logged in with an expired token', () => {
     service.saveToken(fakeJwt({ exp: oneHourAgo() }));
-    expect(service.isLogged()).toBeFalse();
+    expect(service.isLogged()).toBe(false);
   });
 
   it('is not logged in with a token that cannot be read', () => {
     service.saveToken('not-a-jwt');
-    expect(service.isLogged()).toBeFalse();
+    expect(service.isLogged()).toBe(false);
   });
 
   it('reads the email from the token', () => {
