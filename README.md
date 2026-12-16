@@ -3,7 +3,7 @@
 **English** | [Español](README.es.md)
 
 [![CI](https://github.com/arombustamante/inventory-manager-frontend/actions/workflows/ci.yml/badge.svg)](https://github.com/arombustamante/inventory-manager-frontend/actions/workflows/ci.yml)
-![Angular](https://img.shields.io/badge/Angular-17-red)
+![Angular](https://img.shields.io/badge/Angular-22-red)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue)
 ![Bootstrap](https://img.shields.io/badge/Bootstrap-5-purple)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -14,6 +14,37 @@ It is the frontend of [InventoryManagerAPI](https://github.com/arombustamante/In
 > JWT認証付きの在庫管理Webアプリ（Angular）。バックエンドは [InventoryManagerAPI](https://github.com/arombustamante/InventoryManagerAPI)（Java / Spring Boot）
 
 ![Dashboard](docs/screenshots/dashboard.jpg)
+
+## About the project
+
+**The problem.** A small business that keeps its stock in a spreadsheet cannot easily answer everyday questions: *What is running out? How much money is in stock? Which category is worth the most?* Updating it by hand is slow, and nothing stops mistakes.
+
+**The solution.** This app answers those questions at a glance and makes every change safe:
+
+- A **dashboard** with the inventory value, units, products to restock and value by category.
+- A **product list** to search, filter, sort and page, with links that keep the filters.
+- **Forms** that validate the data before it reaches the API, with a live preview of the stock value.
+- A **stock report** with charts and a table with the same numbers.
+
+**Who it is for.** An administrator who manages the stock of a business, from a desktop or a phone.
+
+**How it fits in the system.** The app gets the products from [InventoryManagerAPI](https://github.com/arombustamante/InventoryManagerAPI), which validates and stores them in MySQL. Totals, stock status and charts are calculated in the browser from that list, so every screen shows the same numbers.
+
+```mermaid
+flowchart LR
+    Admin(["Administrator"]) --> FE["inventory-manager-frontend<br/>Angular · :4200"]
+    FE -->|"HTTP + JSON<br/>Bearer JWT"| API["InventoryManagerAPI<br/>Spring Boot · :8080"]
+    API --> DB[("MySQL 8")]
+    Dev(["Developer"]) -->|"Swagger UI / curl"| API
+```
+
+**Main business rules**
+
+- Stock status: **Low** with 5 units or fewer (shown as *Out of stock* at 0), **Medium** from 6 to 20, **Healthy** over 20. Low means "to restock".
+- Stock value = units × unit price; the inventory value is the sum of all products.
+- The product form follows the API rules: a name up to 100 characters, a category, a whole stock of 0 or more, and a price with at most 2 decimals.
+- Deleting a product asks for confirmation and cannot be undone.
+- When the session expires or the API rejects the token, the app goes back to the login page.
 
 ## Tech stack
 
